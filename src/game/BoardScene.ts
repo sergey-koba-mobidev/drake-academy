@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import type { DragonId, Element, EndReason, GameEvent, Tile, WorldState } from '../core/types';
 import type { TraceStep } from '../core/interpreter';
 import type { Theme } from '../content/worlds';
-import type { HatId } from '../save/schema';
+import type { Equipment } from '../save/schema';
 import { DRAGON_BY_ID, ELEMENT_INFO } from '../content/dragons';
 import { drawDragon, drawHero, drawTrap } from '../art/sprites';
 import { drawItem, drawTile, TS } from '../art/tiles';
@@ -14,7 +14,7 @@ export interface BoardConfig {
   state: WorldState;
   theme: Theme;
   heroColor: string;
-  hat: HatId;
+  equip: Equipment;
   dragon: DragonId;
 }
 
@@ -76,13 +76,14 @@ export class BoardScene extends Phaser.Scene {
   private tileKey(t: Tile, i: number): string {
     const x = i % this.w;
     const y = Math.floor(i / this.w);
-    const variant = (x * 7 + y * 13) % 4;
+    // walls mix several obstacle styles, so use a better-spread hash for them
+    const variant = t === 'wall' ? (((x * 73856093) ^ (y * 19349663)) >>> 0) % 60 : (x * 7 + y * 13) % 4;
     const frame = t === 'switch' ? (this.switchOn ? 1 : 0) : ANIMATED.includes(t) ? this.frame : 0;
     return this.tex(`tile-${t}-${variant}-${frame}`, () => drawTile(t, this.cfg.theme, variant, frame));
   }
 
   private heroKey(dir: number) {
-    return this.tex(`hero-${dir}`, () => drawHero(dir as 0, this.cfg.heroColor, this.cfg.hat));
+    return this.tex(`hero-${dir}`, () => drawHero(dir as 0, this.cfg.heroColor, this.cfg.equip));
   }
 
   build(state: WorldState) {

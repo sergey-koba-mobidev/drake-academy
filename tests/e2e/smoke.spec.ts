@@ -4,6 +4,8 @@ async function newPlayer(page: Page, name = 'Tester') {
   await page.goto('./');
   await page.getByTestId('name').fill(name);
   await page.getByTestId('start').click();
+  await expect(page.getByTestId('medal-shelf')).toBeVisible();
+  await page.getByTestId('play').click();
   await expect(page.getByTestId('node-w1-01')).toBeVisible();
 }
 
@@ -22,8 +24,24 @@ test('plays the first level and rescues Ember', async ({ page }, info) => {
   await expect(page.getByTestId('rewards')).toBeVisible({ timeout: 10_000 });
   await page.waitForTimeout(1600);
   await page.screenshot({ path: `test-results/shots/${info.project.name}-rewards.png` });
+  await expect(page.getByTestId('wallet-gain')).toBeVisible();
   await page.getByTestId('next').click();
   await expect(page.getByRole('heading').or(page.locator('.topbar b')).getByText('Turn Right')).toBeVisible();
+
+  // spend crystals in the hero shop
+  await page.getByRole('button', { name: 'Back' }).click();
+  await page.getByTestId('nav-home').click();
+  await expect(page.getByTestId('medal-bronze')).toBeVisible();
+  await page.screenshot({ path: `test-results/shots/${info.project.name}-home.png` });
+  await page.getByTestId('nav-shop').click();
+  const wallet = page.getByTestId('shop-wallet');
+  const before = Number(await wallet.innerText());
+  expect(before).toBeGreaterThanOrEqual(9);
+  await page.getByTestId('item-flower').click();
+  await page.getByTestId('buy').click();
+  await expect(wallet).toHaveText(String(before - 8));
+  await expect(page.getByTestId('item-flower')).toHaveClass(/worn/);
+  await page.screenshot({ path: `test-results/shots/${info.project.name}-shop.png` });
 });
 
 test('shows the bad block when the hero bumps', async ({ page }) => {
@@ -41,7 +59,8 @@ test('loops, dragon book and medals (unlock all)', async ({ page }, info) => {
   await page.reload();
   await page.getByTestId('profile').first().click();
   await page.getByTestId('nav-book').click();
-  await expect(page.getByTestId('card-ember')).toBeVisible();
+  await expect(page.getByTestId('card-ember-child')).toBeVisible();
+  await expect(page.getByTestId('card-ember-adult')).toBeVisible();
   await page.screenshot({ path: `test-results/shots/${info.project.name}-book.png` });
   await page.goBack();
 });
@@ -53,7 +72,8 @@ test('debug level and repeat block UI', async ({ page }, info) => {
   });
   await newPlayer(page, 'Looper');
   // jump straight to a loop level via the parent "unlock all" switch
-  await page.getByRole('button', { name: 'Home' }).click();
+  await page.getByTestId('nav-home').click();
+  await page.getByTestId('switch-player').click();
   const hold = page.getByRole('button', { name: /Parents/ });
   const box = (await hold.boundingBox())!;
   await page.mouse.move(box.x + 10, box.y + 10);
@@ -64,6 +84,7 @@ test('debug level and repeat block UI', async ({ page }, info) => {
   await page.screenshot({ path: `test-results/shots/${info.project.name}-parent.png` });
   await page.getByRole('button', { name: 'Back' }).click();
   await page.getByTestId('profile').first().click();
+  await page.getByTestId('play').click();
   await page.getByRole('button', { name: 'Crystal Caves' }).click();
   await page.getByTestId('node-w3-03').click();
   await page.getByTestId('pal-repeat').click();
@@ -79,4 +100,21 @@ test('debug level and repeat block UI', async ({ page }, info) => {
   await page.getByTestId('pal-F').click();
   await page.getByTestId('play').click();
   await expect(page.getByTestId('trap')).toBeVisible({ timeout: 20_000 });
+});
+
+test('switches language to Ukrainian and Polish', async ({ page }, info) => {
+  await page.goto('./');
+  await page.getByTestId('lang-uk').click();
+  await expect(page.locator('.logo')).toHaveText('Академія драконів');
+  await page.getByTestId('name').fill('Тарас');
+  await page.getByTestId('start').click();
+  await expect(page.getByTestId('play')).toHaveText(/Грати/);
+  await page.getByTestId('nav-book').click();
+  await page.screenshot({ path: `test-results/shots/${info.project.name}-uk-book.png` });
+  await page.getByRole('button', { name: 'Назад' }).click();
+  await page.getByTestId('switch-player').click();
+  await page.getByTestId('lang-pl').click();
+  await expect(page.locator('.logo')).toHaveText('Akademia Smoków');
+  await page.getByTestId('lang-en').click();
+  await expect(page.locator('.logo')).toHaveText('Drake Academy');
 });

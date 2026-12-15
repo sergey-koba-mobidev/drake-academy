@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { owlUrl } from '../../art/canvas';
@@ -35,7 +36,7 @@ export function Btn(props: {
 
 export function Stars({ n, of = 3, size = 'm' }: { n: number; of?: number; size?: 's' | 'm' | 'l' }) {
   return (
-    <span class={`stars stars-${size}`} aria-label={`${n} of ${of} stars`}>
+    <span class={`stars stars-${size}`} aria-label={`★ ${n}/${of}`}>
       {Array.from({ length: of }, (_, i) => (
         <span class={i < n ? 'star on' : 'star'}>★</span>
       ))}
@@ -71,7 +72,7 @@ export function Owl({ text, onClose, autoSay = true }: { text: string; onClose?:
         <p>{text}</p>
         <button
           class="btn mini"
-          aria-label="Say again"
+          aria-label={t('sayAgain')}
           onClick={(e) => {
             e.stopPropagation();
             say(text, true);

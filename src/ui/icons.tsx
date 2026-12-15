@@ -1,3 +1,4 @@
+import { t, type StringKey } from '../i18n';
 import type { BlockType, Sensor } from '../core/types';
 import type { Theme } from '../content/worlds';
 import { tileUrl } from '../art/canvas';
@@ -95,34 +96,13 @@ const SENSOR_TILE: Record<Sensor, Parameters<typeof tileUrl>[0]> = {
   blue: 'blue',
 };
 
-export const SENSOR_LABEL: Record<Sensor, string> = {
-  blocked: 'a wall in front',
-  crate: 'a crate in front',
-  hole: 'a hole in front',
-  spikes: 'spikes in front',
-  water: 'water in front',
-  boulder: 'a boulder in front',
-  ice: 'ice in front',
-  red: 'standing on red',
-  blue: 'standing on blue',
-};
+export const sensorLabel = (s: Sensor) => t(`sen_${s}` as StringKey);
 
 export function SensorIcon({ sensor, theme }: { sensor: Sensor; theme: Theme }) {
-  return <img class="px sensor-img" src={tileUrl(SENSOR_TILE[sensor], theme, 1)} alt={SENSOR_LABEL[sensor]} draggable={false} />;
+  return <img class="px sensor-img" src={tileUrl(SENSOR_TILE[sensor], theme, 1)} alt={sensorLabel(sensor)} draggable={false} />;
 }
 
-export const BLOCK_LABEL: Record<BlockType, string> = {
-  F: 'Forward',
-  L: 'Turn left',
-  R: 'Turn right',
-  J: 'Jump',
-  H: 'Hit',
-  P: 'Power',
-  repeat: 'Repeat',
-  spell: 'Cast spell',
-  if: 'If',
-  until: 'Repeat until dragon',
-};
+export const blockLabel = (b: BlockType) => t(`blk_${b}` as StringKey);
 
 export const BLOCK_CLASS: Record<BlockType, string> = {
   F: 'move',

@@ -32,7 +32,7 @@ https:        ## Preview over HTTPS for installing on a tablet (port 8443)
 
 e2e:          ## Playwright end-to-end tests
 	$(COMPOSE) up -d preview
-	$(COMPOSE) run --rm e2e
+	$(COMPOSE) run --rm e2e sh -c 'node tools/wait-for.mjs && npx playwright test'
 	$(COMPOSE) stop preview
 
 icons:        ## Regenerate PWA icons from the pixel art

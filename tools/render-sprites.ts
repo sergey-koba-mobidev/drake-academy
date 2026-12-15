@@ -1,10 +1,12 @@
 // Renders every sprite into one PNG sheet for visual review: npm run sprites
 import { mkdirSync } from 'node:fs';
 import { Pix } from '../src/art/pix';
-import { drawDragon, drawHero, drawOwl, drawTrap, DRAGON_SIZE } from '../src/art/sprites';
+import { drawDragon, drawHero, drawItemIcon, drawMedal, drawOwl, drawTrap, DRAGON_SIZE } from '../src/art/sprites';
 import { drawItem, drawTile } from '../src/art/tiles';
 import { DRAGONS } from '../src/content/dragons';
 import { THEMES } from '../src/content/worlds';
+import { SHOP } from '../src/content/shop';
+import { MEDALS } from '../src/content/medals';
 import type { Tile } from '../src/core/types';
 import { writePng } from './png';
 
@@ -32,7 +34,7 @@ const t = new Pix((tiles.length + 1) * 17 * S, (themes.length + 2) * 17 * S);
 t.rect(0, 0, t.w, t.h, '#333333');
 themes.forEach(([, th], row) => tiles.forEach((tile, i) => t.blit(drawTile(tile, th, i), i * 17 * S, row * 17 * S, S)));
 const r2 = themes.length * 17 * S;
-[0, 1, 2, 3].forEach((d) => t.blit(drawHero(d as 0, '#3b5dc9', d === 2 ? 'crown' : 'none'), d * 17 * S, r2, S));
+[0, 1, 2, 3].forEach((d) => t.blit(drawHero(d as 0, '#3b5dc9', { head: 'knight', weapon: 'ironsword', shield: 'dragonshield', cape: 'royalcape' }), d * 17 * S, r2, S));
 t.blit(drawOwl(), 4 * 17 * S, r2, S);
 t.blit(drawItem('crystal'), 5 * 17 * S, r2, S);
 t.blit(drawItem('egg'), 6 * 17 * S, r2, S);
@@ -43,4 +45,16 @@ t.blit(drawItem('egg'), 6 * 17 * S, r2, S);
   t.blit(cell, (7 + i) * 17 * S, r2, S);
 });
 writePng('tools/out/tiles.png', t.w, t.h, t.data);
-console.log('wrote tools/out/dragons.png and tools/out/tiles.png');
+
+// every obstacle of every theme, then hero gear
+const ob = new Pix(8 * 17 * S, (themes.length + 6) * 17 * S);
+ob.rect(0, 0, ob.w, ob.h, '#333333');
+themes.forEach(([, th], row) => th.walls.forEach((_, i) => ob.blit(drawTile('wall', th, i), i * 17 * S, row * 17 * S, S)));
+const slots = ['head', 'weapon', 'shield', 'cape'] as const;
+slots.forEach((slot, si) =>
+  SHOP.filter((it) => it.slot === slot).forEach((it, i) => ob.blit(drawHero(2, '#3b5dc9', { [slot]: it.id }), i * 17 * S, (themes.length + si) * 17 * S, S)),
+);
+SHOP.slice(0, 8).forEach((it, i) => ob.blit(drawItemIcon(it.id), i * 17 * S, (themes.length + 4) * 17 * S, S));
+MEDALS.forEach((m, i) => ob.blit(drawMedal(m.colors, '#e83b3b'), i * 17 * S, (themes.length + 5) * 17 * S, S));
+writePng('tools/out/obstacles.png', ob.w, ob.h, ob.data);
+console.log('wrote tools/out/dragons.png, tiles.png and obstacles.png');

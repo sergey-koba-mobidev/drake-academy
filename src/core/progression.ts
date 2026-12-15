@@ -6,7 +6,9 @@ import type { DragonProgress, LevelProgress, Profile } from '../save/schema';
 import { HEARTS_FOR_ADULT, HEARTS_FOR_TEEN } from '../content/dragons';
 import { CAMPAIGN, MASTERY_BY_DRAGON, WORLDS } from '../content/worlds';
 import { uses, walk } from './program';
-import { evaluateMedals } from '../content/medals';
+import { evaluateAchievements } from '../content/achievements';
+import { MEDALS, levelsCompleted, type MedalTier } from '../content/medals';
+import { STAR_BONUS } from '../save/schema';
 
 export interface Rewards {
   stars: StarResult;
@@ -20,7 +22,11 @@ export interface Rewards {
   evolvedTo?: Tier;
   shiny: boolean;
   egg: boolean;
-  newMedals: string[];
+  newAchievements: string[];
+  /** level-count medal earned with this level */
+  newMedal?: MedalTier;
+  /** crystals added to the wallet */
+  walletGained: number;
   auroraEvolved?: Tier;
 }
 
@@ -84,6 +90,7 @@ export function applyLevelResult(
   rng: () => number = Math.random,
 ): { profile: Profile; rewards: Rewards } {
   const p: Profile = structuredClone(profile);
+  const doneBefore = levelsCompleted(p);
   const prev = p.levels[level.id];
   const starsBefore = prev?.stars ?? 0;
   const firstClear = !prev?.rescued;
@@ -152,9 +159,16 @@ export function applyLevelResult(
     egg = true;
   }
 
-  const newMedals = evaluateMedals(p);
+  // spendable crystals: new crystals + a bonus for every new star (not for custom levels)
+  const walletGained = level.world === 'custom' ? 0 : crystalsGained + Math.max(0, stars.count - starsBefore) * STAR_BONUS;
+  p.wallet += walletGained;
+
+  const doneAfter = levelsCompleted(p);
+  const newMedal = MEDALS.find((m) => doneBefore < m.levels && doneAfter >= m.levels)?.id;
+
+  const newAchievements = evaluateAchievements(p);
   const now = new Date().toISOString();
-  for (const m of newMedals) p.medals[m] = now;
+  for (const m of newAchievements) p.achievements[m] = now;
 
   return {
     profile: p,
@@ -170,7 +184,9 @@ export function applyLevelResult(
       evolvedTo,
       shiny,
       egg,
-      newMedals,
+      newAchievements,
+      newMedal,
+      walletGained,
       auroraEvolved,
     },
   };

@@ -11,30 +11,99 @@ function floor(p: Pix, t: Theme, variant: number) {
   for (let i = 0; i < 3; i++) p.set(Math.floor(r() * 16), Math.floor(r() * 16), shade(t.floor, -0.12));
 }
 
+const OUT = '#1a1c2c';
+
+/** soft shadow under an obstacle so it sits on the ground */
+const shadow = (p: Pix, cx: number, w: number) => p.rect(cx - w / 2, 14, w, 2, '#000000', 60);
+
 function wall(p: Pix, t: Theme, variant: number) {
+  const style = t.walls[variant % t.walls.length];
   const r = rng(variant * 31 + 7);
-  switch (t.wall) {
+  const ground = () => floor(p, t, variant);
+  switch (style) {
     case 'tree':
-      floor(p, t, variant);
+      ground();
+      shadow(p, 8, 10);
       p.rect(7, 11, 2, 4, '#6b4423');
-      p.circle(8, 7, 6.5, '#1a1c2c');
+      p.circle(8, 7, 6.5, OUT);
       p.circle(8, 7, 6, t.wallDark);
       p.circle(7.5, 6.5, 5, t.wallMain);
       p.circle(6, 5, 2.2, t.wallLight);
-      if (variant % 3 === 0) p.set(10, 8, '#ff5a5a');
+      if (variant % 3 === 0) [[10, 8], [5, 9], [9, 4]].forEach(([x, y]) => p.set(x, y, '#ff5a5a'));
+      break;
+    case 'pine':
+      ground();
+      shadow(p, 8, 8);
+      p.rect(7, 12, 2, 3, '#6b4423');
+      p.sprite(
+        ['.......o.......', '......odo......', '.....odmdo.....', '....odmmmdo....', '.....odmdo.....', '....odmmmdo....',
+          '...odmmlmmdo...', '....odmmmdo....', '...odmmmmmdo...', '..odmmmlmmmdo..', '.ooooooooooooo.'],
+        { o: OUT, d: t.wallDark, m: shade(t.wallMain, -0.12), l: t.wallLight }, 1, 1);
+      break;
+    case 'bush':
+      ground();
+      shadow(p, 8, 14);
+      p.circle(5, 10, 4.6, OUT);
+      p.circle(11, 10, 4.6, OUT);
+      p.circle(8, 7.5, 4.8, OUT);
+      p.circle(5, 10, 4, t.wallDark);
+      p.circle(11, 10, 4, t.wallDark);
+      p.circle(8, 7.5, 4.2, t.wallMain);
+      p.circle(7, 6.5, 1.8, t.wallLight);
+      [[4, 10], [11, 9], [8, 11], [10, 6]].forEach(([x, y]) => {
+        p.set(x, y, variant % 2 ? '#ff77a8' : '#41a6f6');
+        p.set(x + 1, y, '#ffffff');
+      });
+      break;
+    case 'hill': {
+      ground();
+      const c = t.floor2;
+      p.sprite(
+        ['.....oooooo.....', '...oollmmmmoo...', '..olllmmmmmmdo..', '.olllmmmmmmmmdo.', '.ollmmmmmmmmmddo', 'olmmmmmmmmmmmddo',
+          'ommmmmmmmmmmdddo', 'oooooooooooooooo'],
+        { o: OUT, l: shade(c, 0.25), m: shade(c, 0.05), d: shade(c, -0.2) }, 0, 7);
+      p.set(5, 10, t.speck);
+      p.set(9, 12, t.speck);
+      break;
+    }
+    case 'stump':
+      ground();
+      shadow(p, 8, 12);
+      p.sprite(
+        ['...oooooooo...', '..obbbbbbbbo..', '..obrrbrrbbo..', '..obbbbbbbbo..', '..owwwwwwwwo..', '..owwdwwwdwo..',
+          '.owwwdwwwwdwo.', 'owwwwdwwwwwdwo', 'oooooooooooooo'],
+        { o: OUT, b: '#e0b878', r: '#b8875a', w: '#8a5a2e', d: '#6b4423' }, 1, 6);
+      if (variant % 2) p.sprite(['.g.', 'ggg'], { g: t.wallLight }, 11, 4);
       break;
     case 'rock':
-      floor(p, t, variant);
-      p.circle(8, 9, 7, '#1a1c2c');
+      ground();
+      shadow(p, 8, 14);
+      p.circle(8, 9, 7, OUT);
       p.circle(8, 9, 6.4, t.wallDark);
       p.circle(7.5, 8.2, 5.4, t.wallMain);
       p.circle(6, 6.5, 2.2, t.wallLight);
       p.set(10, 11, t.wallDark);
       p.set(11, 10, t.wallDark);
       break;
+    case 'cliff':
+      ground();
+      p.sprite(
+        ['....oooo.......', '...ollmmo..ooo.', '..ollmmmdooldo.', '..olmmmmddolmdo', '.olmmmmmmdommdo', '.ommmmdmmmdmmddo',
+          'olmmmmdmmmmmdddo', 'ommmmmmdmmmmmddo', 'ommmdmmmmmdmmddo', 'oooooooooooooooo'],
+        { o: OUT, l: t.wallLight, m: t.wallMain, d: t.wallDark }, 0, 5);
+      break;
+    case 'cactus':
+      ground();
+      shadow(p, 8, 8);
+      p.sprite(
+        ['.....oo.....', '....ogdo....', '....ogdo.oo.', '.oo.ogdo.ogo', 'ogo.ogdooggo', 'oggoogddggdo', '.oggggddddo.',
+          '..oooogdo...', '.....ogdo...', '.....ogdo...', '.....ogdo...', '....oooooo..'],
+        { o: OUT, g: '#5fb84a', d: '#3a8a38' }, 2, 3);
+      if (variant % 2) p.set(7, 3, '#ff77a8');
+      break;
     case 'crystal':
-      p.rect(0, 0, TS, TS, t.wallDark);
-      p.rect(0, 0, TS, 2, shade(t.wallDark, 0.15));
+      p.rect(0, 0, 16, 16, t.wallDark);
+      p.rect(0, 0, 16, 2, shade(t.wallDark, 0.15));
       for (let i = 0; i < 3; i++) {
         const x = 2 + Math.floor(r() * 10);
         const h = 4 + Math.floor(r() * 7);
@@ -42,10 +111,27 @@ function wall(p: Pix, t: Theme, variant: number) {
         p.rect(x, 15 - h, 1, h, '#ffffff', 160);
         p.rect(x + 1, 14 - h, 1, 1, t.wallLight);
       }
-      p.rect(0, 15, 16, 1, '#1a1c2c');
+      p.rect(0, 15, 16, 1, OUT);
+      break;
+    case 'stalagmite':
+      ground();
+      shadow(p, 8, 12);
+      p.sprite(
+        ['......o.......', '.....olo......', '.....olo......', '....olmdo..o..', '....olmdo.olo.', '...olmmdo.olo.',
+          '...olmmmdolmdo', '..olmmmmdolmdo', '..olmmmmmdlmdo', '.olmmmmmmdmmdo', 'oooooooooooooo'],
+        { o: OUT, l: shade(t.wallMain, 0.35), m: t.wallMain, d: t.wallDark }, 1, 4);
+      break;
+    case 'mushroom':
+      ground();
+      shadow(p, 8, 12);
+      p.sprite(
+        ['...oooooooo...', '..occwccccco..', '.occccccwccco.', 'occwccccccccco', 'oooooooooooooo', '....owwwwo....',
+          '....owwwwo....', '....owwwwo....', '...oooooooo...'],
+        { o: OUT, c: '#73eff7', w: '#e8f8ff' }, 1, 5);
+      p.circle(4, 6, 1, '#ffffff', 140);
       break;
     case 'metal':
-      p.rect(0, 0, TS, TS, '#1a1c2c');
+      p.rect(0, 0, 16, 16, OUT);
       p.rect(1, 1, 14, 14, t.wallMain);
       p.rect(1, 1, 14, 1, t.wallLight);
       p.rect(1, 1, 1, 14, t.wallLight);
@@ -54,9 +140,27 @@ function wall(p: Pix, t: Theme, variant: number) {
       [3, 12].forEach((x) => [3, 12].forEach((y) => p.set(x, y, t.wallDark)));
       p.rect(4, 7, 8, 2, t.wallDark);
       break;
+    case 'barrel':
+      ground();
+      shadow(p, 8, 12);
+      p.sprite(
+        ['...oooooooo...', '..owwwwwwwwo..', '.obbbbbbbbbbo.', '.owwlwwwwwdwo.', 'owwwlwwwwwwdwo', 'obbbbbbbbbbbbo',
+          'owwwlwwwwwwdwo', '.owwlwwwwwdwo.', '.obbbbbbbbbbo.', '..oooooooooo..'],
+        { o: OUT, w: '#b8703c', l: '#e0a070', d: '#7a4420', b: '#566c86' }, 1, 5);
+      break;
+    case 'anvil':
+      ground();
+      shadow(p, 8, 12);
+      p.sprite(
+        ['oooooooooooooo.', 'olllllllllllmo.', '.ommmmmmmmmmmdo', '..oommmmmmmdoo.', '....ommmmmdo...', '....ommmmmdo...',
+          '..oommmmmmmdoo.', '.ommmmmmmmmmmdo', '.ooooooooooooo.'],
+        { o: OUT, l: '#94a0b0', m: '#4a5060', d: '#2e3240' }, 1, 5);
+      p.set(3, 4, '#ff8c1a');
+      p.set(12, 3, '#ffcd34');
+      break;
     case 'pillar':
-      floor(p, t, variant);
-      p.rect(3, 0, 10, 16, '#1a1c2c');
+      ground();
+      p.rect(3, 0, 10, 16, OUT);
       p.rect(4, 0, 8, 16, t.wallMain);
       p.rect(5, 0, 2, 16, t.wallLight);
       p.rect(10, 0, 2, 16, t.wallDark);
@@ -65,9 +169,28 @@ function wall(p: Pix, t: Theme, variant: number) {
       p.rect(2, 2, 12, 1, t.wallDark);
       p.rect(2, 13, 12, 1, t.wallLight);
       break;
+    case 'cloud':
+      ground();
+      p.circle(5, 10, 4.4, '#7b8fb0');
+      p.circle(11, 10, 4.4, '#7b8fb0');
+      p.circle(8, 7, 5, '#7b8fb0');
+      p.circle(5, 10, 3.6, '#e8eef8');
+      p.circle(11, 10, 3.6, '#e8eef8');
+      p.circle(8, 7, 4.2, '#ffffff');
+      p.rect(3, 12, 10, 2, '#c8d4e8');
+      if (variant % 2) p.sprite(['.yy', 'yy.', '.y.', 'y..'], { y: '#ffe14d' }, 7, 12);
+      break;
+    case 'statue':
+      ground();
+      shadow(p, 8, 12);
+      p.sprite(
+        ['.....oo.oo....', '....ommommo...', '....ommmmmo...', '...ommlmmdo...', '..oommmmmmdoo.', '.ommmmlmmmmmdo',
+          '.ommmmmmmmmddo', '..oommmmmmdoo.', '..oooooooooo..', '.oddddddddddo.', '.oooooooooooo.'],
+        { o: OUT, l: shade(t.wallMain, 0.2), m: shade(t.wallMain, -0.08), d: t.wallDark }, 1, 4);
+      break;
     case 'deadtree':
-      floor(p, t, variant);
-      p.rect(6, 4, 4, 12, '#1a1c2c');
+      ground();
+      p.rect(6, 4, 4, 12, OUT);
       p.rect(7, 4, 2, 12, t.wallMain);
       p.rect(3, 4, 4, 2, t.wallMain);
       p.rect(9, 2, 4, 2, t.wallMain);
@@ -76,6 +199,24 @@ function wall(p: Pix, t: Theme, variant: number) {
       p.rect(7, 4, 1, 12, t.wallLight);
       p.circle(4, 14, 2, '#3e5c3a');
       p.circle(12, 14, 2, '#3e5c3a');
+      break;
+    case 'reeds':
+      ground();
+      p.rect(1, 13, 14, 3, '#2a5a5a');
+      for (let i = 0; i < 6; i++) {
+        const x = 2 + i * 2 + (i % 2);
+        const h = 7 + Math.floor(r() * 5);
+        p.rect(x, 15 - h, 1, h, i % 2 ? '#6a9a4a' : '#4a7a3a');
+        if (i % 2 === 0) p.rect(x, 14 - h, 1, 3, '#7a4a2a');
+      }
+      break;
+    case 'toadstool':
+      ground();
+      shadow(p, 8, 12);
+      p.sprite(
+        ['....oooooo....', '..oorrrrrroo..', '.orrwrrrrwrro.', 'orrrrrrwrrrrro', 'orwrrrrrrrrwro', 'oooooooooooooo',
+          '....owwwwo....', '....owwwwo....', '...oooooooo...'],
+        { o: OUT, r: '#c03a5a', w: '#fff1d6' }, 1, 5);
       break;
   }
 }

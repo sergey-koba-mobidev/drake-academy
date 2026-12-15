@@ -1,3 +1,4 @@
+import { dragonName, dragonPower } from '../../i18n/content';
 import type { DragonId } from '../../core/types';
 import { DRAGON_BY_ID, ELEMENT_INFO } from '../../content/dragons';
 import { dragonUrl } from '../../art/canvas';
@@ -26,12 +27,12 @@ export function CompanionPicker({ current, onPick, onClose }: { current: DragonI
               data-testid={`pick-${id}`}
               onClick={() => {
                 sfx('power');
-                say(`${d.name}. ${d.power}`);
+                say(`${dragonName(d)}. ${dragonPower(d)}`);
                 onPick(id);
               }}
             >
               <Px src={dragonUrl(id, prog.tier, { shiny: prog.showShiny })} size={72} />
-              <b>{d.name}</b>
+              <b>{dragonName(d)}</b>
               <span class="el-badge">{el.icon}</span>
               <small>{d.power}</small>
             </button>

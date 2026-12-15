@@ -1,6 +1,6 @@
 # Drake Academy
 
-A pixel-art coding game for young children (around 6 and up). Snap picture blocks together to guide a hero across a grid, collect crystals and rescue trapped dragons. Every rescued dragon joins the **Dragon Book** and grows from baby → teen → adult. Medals reward milestones.
+A pixel-art coding game for young children (around 6 and up). Snap picture blocks together to guide a hero across a grid, collect crystals and rescue trapped dragons. Every rescued dragon joins the **Dragon Book**, where each form (baby, teen, adult) is its own card to discover. Crystals buy helmets, swords, shields and capes in the **Hero Shop**; bronze → crystal **medals** mark levels completed, and **achievements** reward milestones. Plays in English, Ukrainian and Polish, with a generated soundtrack for every level.
 
 - No reading needed: blocks are pictures, the wise owl speaks every instruction.
 - No timers, lives or game over. A mistake keeps the program and highlights the block that went wrong.
@@ -46,7 +46,8 @@ Pushing to `main` runs `.github/workflows/deploy.yml`: typecheck → tests → b
 
 ```
 src/core/       pure game logic: rules, interpreter, stars, progression (unit tested)
-src/content/    dragons, medals, worlds and all levels (ASCII maps + reference solutions)
+src/content/    dragons, achievements, medals, shop, worlds and all levels (ASCII maps + reference solutions)
+src/i18n/       UI strings (en/uk/pl) and translated game content; `npx tsx tools/dump-content.ts` lists content keys
 src/art/        pixel art drawn in code (dragons, hero, tiles), works in browser and Node
 src/game/       Phaser scene that animates the board
 src/ui/         Preact screens and the block editor

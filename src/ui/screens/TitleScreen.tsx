@@ -5,9 +5,30 @@ import { dragonUrl, heroUrl } from '../../art/canvas';
 import { totalStars } from '../../core/progression';
 import { Btn, HoldButton, Px } from '../components/common';
 import { go } from '../router';
-import { t } from '../../i18n';
+import { t, LANGS, lang } from '../../i18n';
+import { updateSettings } from '../../save/store';
 import { say } from '../../audio/voice';
 import type { DragonId } from '../../core/types';
+
+/** Flags on the first screen, so a parent can switch language before anything else. */
+function LangPicker() {
+  return (
+    <div class="lang-picker" role="radiogroup" aria-label={t('language')}>
+      {LANGS.map((l) => (
+        <button
+          role="radio"
+          aria-checked={lang.value === l.id}
+          class={`lang ${lang.value === l.id ? 'on' : ''}`}
+          onClick={() => updateSettings({ lang: l.id })}
+          title={l.label}
+          data-testid={`lang-${l.id}`}
+        >
+          {l.flag}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 const PARADE: DragonId[] = ['ember', 'fern', 'pebble', 'prism', 'zap', 'splash'];
 
@@ -21,8 +42,8 @@ export function TitleScreen() {
     requestPersistence();
     selectProfile(id);
     const p = profiles.find((x) => x.id === id);
-    if (p) say(`Welcome back, ${p.name}!`);
-    go({ name: 'map' });
+    if (p) say(t('welcomeBack', { name: p.name }));
+    go({ name: 'home' });
   };
 
   return (
@@ -32,9 +53,8 @@ export function TitleScreen() {
           <Px src={dragonUrl(d, 'child')} size={64} class={`float f${i}`} />
         ))}
       </div>
-      <h1 class="logo">
-        Drake <span>Academy</span>
-      </h1>
+      <h1 class="logo">{t('appName')}</h1>
+      <LangPicker />
       <p class="tagline">{t('tagline')}</p>
 
       {!creating ? (
@@ -43,7 +63,7 @@ export function TitleScreen() {
           <div class="profile-list">
             {profiles.map((p) => (
               <button class="profile" onClick={() => pick(p.id)} data-testid="profile">
-                <Px src={heroUrl(2, p.heroColor, p.hat)} size={80} />
+                <Px src={heroUrl(2, p.heroColor, p.equip)} size={80} />
                 <b>{p.name}</b>
                 <small>★ {totalStars(p)}</small>
               </button>
@@ -62,11 +82,11 @@ export function TitleScreen() {
             const p = newProfile(name.trim() || 'Hero', color);
             addProfile(p);
             requestPersistence();
-            say(`Hello, ${p.name}! Let's rescue some dragons!`);
-            go({ name: 'map' });
+            say(t('hello', { name: p.name }));
+            go({ name: 'home' });
           }}
         >
-          <Px src={heroUrl(2, color, 'none')} size={112} />
+          <Px src={heroUrl(2, color)} size={112} />
           <label>
             {t('yourName')}
             <input value={name} maxLength={14} onInput={(e) => setName((e.target as HTMLInputElement).value)} data-testid="name" autoFocus />

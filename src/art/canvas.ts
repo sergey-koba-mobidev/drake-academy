@@ -1,8 +1,8 @@
 import type { DragonId, Tier, Tile } from '../core/types';
-import type { HatId } from '../save/schema';
+import type { Equipment } from '../save/schema';
 import type { Theme } from '../content/worlds';
 import { Pix } from './pix';
-import { drawDragon, drawHero, drawOwl, drawTrap } from './sprites';
+import { drawDragon, drawHero, drawItemIcon, drawMedal, drawOwl, drawTrap } from './sprites';
 import { drawItem, drawTile } from './tiles';
 import { DRAGON_BY_ID } from '../content/dragons';
 
@@ -46,7 +46,12 @@ export const trappedUrl = (id: DragonId) =>
     return p;
   }, 4);
 
-export const heroUrl = (dir: 0 | 1 | 2 | 3, color: string, hat: HatId) => cached(`h-${dir}-${color}-${hat}`, () => drawHero(dir, color, hat), 4);
+const equipKey = (e: Equipment) => [e.head, e.weapon, e.shield, e.cape].join('.');
+export const heroUrl = (dir: 0 | 1 | 2 | 3, color: string, equip: Equipment = {}) =>
+  cached(`h-${dir}-${color}-${equipKey(equip)}`, () => drawHero(dir, color, equip), 4);
+export const itemIconUrl = (id: string) => cached(`icon-${id}`, () => drawItemIcon(id), 4);
+export const medalUrl = (colors: [string, string, string], ribbon: string, locked = false) =>
+  cached(`medal-${colors[1]}-${locked}`, () => drawMedal(colors, ribbon, locked), 4);
 export const owlUrl = (blink = false) => cached(`owl-${blink}`, () => drawOwl(blink), 4);
 export const itemUrl = (item: 'crystal' | 'egg') => cached(`i-${item}`, () => drawItem(item), 4);
 

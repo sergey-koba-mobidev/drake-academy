@@ -21,6 +21,7 @@ import { go } from '../router';
 import { sfx } from '../../audio/sfx';
 import { stopVoice } from '../../audio/voice';
 import { t } from '../../i18n';
+import { dragonName, levelName, levelSay, worldName } from '../../i18n/content';
 
 const SPEEDS = [520, 320, 150];
 const SPEED_ICON = ['🐢', '🚶', '🐇'];
@@ -46,7 +47,7 @@ export function LevelScreen({ level, onExit }: { level: LevelDef; onExit?: () =>
 
   const [status, setStatus] = useState<'idle' | 'running' | 'stepping' | 'ended'>('idle');
   const [runView, setRunView] = useState<RunView>({ active: null, calls: [], fail: null, loops: [] });
-  const [owl, setOwl] = useState<string | null>(level.say);
+  const [owl, setOwl] = useState<string | null>(levelSay(level));
   const [fails, setFails] = useState(0);
   const [speed, setSpeed] = useState(1);
   const [companion, setCompanion] = useState<DragonId | null>(level.companion ?? null);
@@ -74,7 +75,7 @@ export function LevelScreen({ level, onExit }: { level: LevelDef; onExit?: () =>
       setRunView((v) => ({ ...v, fail: null, active: null, loops: [] }));
     };
     let alive = true;
-    Board.create(boardEl.current!, { state: start, theme, heroColor: p.heroColor, hat: p.hat, dragon: level.dragon }).then((b) => {
+    Board.create(boardEl.current!, { state: start, theme, heroColor: p.heroColor, equip: p.equip, dragon: level.dragon }).then((b) => {
       if (alive) board.current = b;
       else b.destroy();
     });
@@ -188,7 +189,7 @@ export function LevelScreen({ level, onExit }: { level: LevelDef; onExit?: () =>
     if (fizzle && fizzle.type === 'fizzle' && !fizzle.element && uses(program, 'P') && !companion) setOwl(t('noHelper'));
     else if (fizzle && fizzle.type === 'fizzle' && fizzle.hint) {
       const helper = DRAGONS.find((d) => d.element === fizzle.hint);
-      setOwl(helper ? t('fizzleHint', { name: helper.name }) : t(`fail_${res.end ?? 'bump'}` as 'fail_bump'));
+      setOwl(helper ? t('fizzleHint', { name: dragonName(helper) }) : t(`fail_${res.end ?? 'bump'}` as 'fail_bump'));
     } else if (res.outcome === 'incomplete') setOwl(t('stillTrapped'));
     else setOwl(t(`fail_${res.end ?? 'bump'}` as 'fail_bump'));
   }
@@ -228,7 +229,7 @@ export function LevelScreen({ level, onExit }: { level: LevelDef; onExit?: () =>
     sfx('place');
     if (k >= total) {
       setGuided(null);
-      setOwl('All done! Now press the green Play button.');
+      setOwl(t('allDoneBuild'));
     } else setGuided(k);
   }
 
@@ -244,8 +245,8 @@ export function LevelScreen({ level, onExit }: { level: LevelDef; onExit?: () =>
           ⬅
         </Btn>
         <div class="title">
-          <small>{world?.name ?? (level.world === 'mastery' ? t('mastery') : t('maker'))}</small>
-          <b>{level.name}</b>
+          <small>{(world && worldName(world.id, world.name)) ?? (level.world === 'mastery' ? t('mastery') : t('maker'))}</small>
+          <b>{levelName(level)}</b>
         </div>
         <div class="crystal-count" aria-label="crystals">
           <Px src={itemUrl('crystal')} size={28} />
@@ -263,7 +264,7 @@ export function LevelScreen({ level, onExit }: { level: LevelDef; onExit?: () =>
             <span>{companion ? ELEMENT_INFO[DRAGON_BY_ID[companion].element].icon : t('helper')}</span>
           </button>
         )}
-        <Btn onClick={() => setOwl(level.say)} label="Owl" class="icon">
+        <Btn onClick={() => setOwl(levelSay(level))} label={t('owl')} class="icon">
           <Px src={owlUrl()} size={36} />
         </Btn>
       </header>
@@ -273,7 +274,7 @@ export function LevelScreen({ level, onExit }: { level: LevelDef; onExit?: () =>
           <div class="board" ref={boardEl} data-testid="board" />
           <div class="trapped-label">
             <Px src={dragonUrl(level.dragon, 'child', { silhouette: !p.dragons[level.dragon] })} size={32} />
-            {p.dragons[level.dragon] ? dragon.name : '???'}
+            {p.dragons[level.dragon] ? dragonName(dragon) : '???'}
           </div>
         </div>
 

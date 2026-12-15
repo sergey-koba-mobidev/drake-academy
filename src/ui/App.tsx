@@ -6,15 +6,16 @@ import { TitleScreen } from './screens/TitleScreen';
 import { MapScreen } from './screens/MapScreen';
 import { LevelScreen } from './screens/LevelScreen';
 import { BookScreen } from './screens/BookScreen';
-import { MedalsScreen } from './screens/MedalsScreen';
-import { HeroScreen } from './screens/HeroScreen';
+import { HomeScreen } from './screens/HomeScreen';
+import { AchievementsScreen } from './screens/AchievementsScreen';
+import { ShopScreen } from './screens/ShopScreen';
 import { ParentScreen } from './screens/ParentScreen';
 import { MakerScreen } from './screens/MakerScreen';
 import { customToLevel } from './customLevel';
 import { Modal, Owl } from './components/common';
 import { needRefresh, applyUpdate } from '../pwa';
 import { t } from '../i18n';
-import { startMusic, stopMusic } from '../audio/music';
+import { setTrack, startMusic, stopMusic } from '../audio/music';
 import { isLevelUnlocked } from '../core/progression';
 
 function Screen() {
@@ -24,6 +25,8 @@ function Screen() {
   switch (r.name) {
     case 'title':
       return <TitleScreen />;
+    case 'home':
+      return <HomeScreen />;
     case 'map':
       return <MapScreen world={r.world} />;
     case 'level': {
@@ -38,10 +41,10 @@ function Screen() {
     }
     case 'book':
       return <BookScreen dragon={r.dragon} />;
-    case 'medals':
-      return <MedalsScreen />;
-    case 'hero':
-      return <HeroScreen />;
+    case 'achievements':
+      return <AchievementsScreen />;
+    case 'shop':
+      return <ShopScreen />;
     case 'parent':
       return <ParentScreen />;
     case 'maker':
@@ -70,8 +73,24 @@ function useSessionTimer() {
   return [breakDue, () => setBreakDue(false)] as const;
 }
 
+/** Level routes play their own tune; every other screen plays the menu theme. */
+function trackFor(r: typeof route.value): [string, string] {
+  if (r.name === 'level') {
+    const l = LEVEL_BY_ID[r.id];
+    if (l) return [l.id, l.world];
+  }
+  if (r.name === 'custom') return [r.id, 'custom'];
+  return ['menu', 'menu'];
+}
+
 export function App() {
   const [breakDue, dismissBreak] = useSessionTimer();
+  // <html lang> for screen readers and speech
+  useEffect(() => {
+    document.documentElement.lang = settings.value.lang;
+  }, [settings.value.lang]);
+  const [key, style] = trackFor(route.value);
+  useEffect(() => setTrack(key, style), [key, style]);
 
   useEffect(() => {
     const onFirst = () => {

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { LevelDef } from '../core/level';
 import type { BlockType, DragonId, Sensor } from '../core/types';
 import type { CustomLevel, Profile } from '../save/schema';
@@ -28,7 +29,7 @@ export function customToLevel(c: CustomLevel, p: Profile): LevelDef {
     par: 99,
     pickCompanion: owned.length > 0,
     concept: 'sequence',
-    say: 'Your very own level! Can you solve it?',
+    say: t('customSay'),
     solution: '',
   };
 }

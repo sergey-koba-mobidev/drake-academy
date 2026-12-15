@@ -1,6 +1,7 @@
 import { computed, effect, signal } from '@preact/signals';
 import { get, set } from 'idb-keyval';
 import { emptySave, migrate, type Profile, type SaveData, type Settings } from './schema';
+import { lang } from '../i18n';
 
 const KEY = 'drake-academy-save';
 
@@ -26,6 +27,11 @@ export async function loadSave() {
 }
 
 let timer: ReturnType<typeof setTimeout> | undefined;
+// UI language follows the saved setting
+effect(() => {
+  lang.value = save.value.settings.lang;
+});
+
 effect(() => {
   const data = save.value;
   if (!loaded.value) return;

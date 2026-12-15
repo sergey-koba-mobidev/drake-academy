@@ -23,7 +23,9 @@ describe('progression', () => {
     const first = win(p, 'w1-01');
     expect(first.rewards.newDragon).toBe(true);
     expect(first.rewards.stars.count).toBe(3);
-    expect(first.rewards.newMedals).toContain('first-steps');
+    expect(first.rewards.newAchievements).toContain('first-steps');
+    expect(first.rewards.walletGained).toBe(1 + 3 * 3);
+    expect(first.profile.wallet).toBe(10);
     p = first.profile;
     p = win(p, 'w1-02').profile;
     const third = win(p, 'w1-04');
@@ -46,15 +48,26 @@ describe('progression', () => {
 
   it('adult needs 6 hearts and the trial', () => {
     let p = newProfile('Kid', '#000');
-    for (const id of ['w1-01', 'w1-02', 'w1-04', 'w1-06', 'w1-08']) p = win(p, id).profile;
+    for (const id of ['w1-01', 'w1-02', 'w1-04', 'w1-06']) {
+      const r = win(p, id);
+      expect(r.rewards.newMedal).toBeUndefined();
+      p = r.profile;
+    }
+    const fifth = win(p, 'w1-08');
+    expect(fifth.rewards.newMedal).toBe('bronze');
+    p = fifth.profile;
     expect(p.dragons.ember?.tier).toBe('teen');
     const r = win(p, 'm-ember');
     expect(r.rewards.evolvedTo).toBe('adult');
-    expect(r.rewards.newMedals).toContain('grown-up');
+    expect(r.rewards.newAchievements).toContain('grown-up');
+    expect(r.rewards.newMedal).toBeUndefined();
   });
 
   it('migrates partial saves', () => {
-    const m = migrate({ profiles: [{ name: 'Old', levels: { 'w1-01': { stars: 2 } } }] });
+    const m = migrate({ profiles: [{ name: 'Old', hat: 'crown', medals: { x: '1' }, levels: { 'w1-01': { stars: 2, crystals: 1 } } }] });
+    expect(m.profiles[0].achievements).toEqual({ x: '1' });
+    expect(m.profiles[0].equip.head).toBe('crown');
+    expect(m.profiles[0].wallet).toBe(7);
     expect(m.profiles[0].eggs).toEqual([]);
     expect(m.settings.voice).toBe(true);
     expect(migrate(null).profiles).toEqual([]);

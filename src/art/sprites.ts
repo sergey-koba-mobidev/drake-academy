@@ -1,5 +1,5 @@
 import type { DragonId, Tier } from '../core/types';
-import type { HatId } from '../save/schema';
+import type { Equipment } from '../save/schema';
 import { DRAGON_BY_ID, type TrapKind } from '../content/dragons';
 import { Pix, hueShift, shade } from './pix';
 
@@ -172,26 +172,57 @@ const HERO = {
   ],
 };
 
-const HATS: Record<Exclude<HatId, 'none'>, { rows: string[]; pal: Record<string, string> }> = {
+type Layer = { rows: string[]; pal: Record<string, string>; x: number; y: number; back?: boolean };
+type DirArt = { S: Layer; N: Layer; E: Layer };
+
+const K = '#1a1c2c';
+const HEAD: Record<string, { rows: string[]; pal: Record<string, string> }> = {
   flower: { rows: ['..........', '.......pp.', '......pyyp', '.......pp.'], pal: { p: '#ff77a8', y: '#ffe14d' } },
-  cap: { rows: ['..........', '...kkkk...', '..kccccck.', '..kcccccckk', '..kkkkkkkkk'], pal: { k: '#1a1c2c', c: '#b13e53' } },
+  cap: { rows: ['..........', '...kkkk...', '..kccccck.', '..kcccccckk', '..kkkkkkkkk'], pal: { k: K, c: '#b13e53' } },
   crown: { rows: ['..y.y.y...', '..yyyyy...', '..yryby...', '..yyyyy...'], pal: { y: '#ffcd34', r: '#e83b3b', b: '#41a6f6' } },
-  wizard: { rows: ['.....k....', '....kpk...', '...kpppk..', '..kpypppk.', '.kkkkkkkkk'], pal: { k: '#1a1c2c', p: '#5d3fa8', y: '#ffe14d' } },
-  helmet: { rows: ['..........', '...kkkk...', '..kggggk..', '..kgwggk..', '..kkkkkk..'], pal: { k: '#1a1c2c', g: '#94b0c2', w: '#ffffff' } },
-  horns: { rows: ['..h....h..', '..hh..hh..', '...h..h...'], pal: { h: '#fff1d6' } },
+  wizard: { rows: ['.....k....', '....kpk...', '...kpppk..', '..kpypppk.', '.kkkkkkkkk'], pal: { k: K, p: '#5d3fa8', y: '#ffe14d' } },
+  helmet: { rows: ['..........', '...kkkk...', '..kggggk..', '..kgwggk..', '.kkkkkkkk.'], pal: { k: K, g: '#94b0c2', w: '#ffffff' } },
+  knight: {
+    rows: ['....rr....', '...krrk...', '..kggggk..', '.kgwgggk..', '.kggggggk.', '.kkkkkkkk.', '.kg.kk.gk.'],
+    pal: { k: K, g: '#c2c8d4', w: '#ffffff', r: '#e83b3b' },
+  },
+  horns: { rows: ['..........', '.kk....kk.', 'khhk..khhk', '.khhk.khhk', '..kk..kk..'], pal: { k: K, h: '#fff1d6' } },
 };
 
-export const HAT_INFO: { id: HatId; name: string; stars: number }[] = [
-  { id: 'none', name: 'No hat', stars: 0 },
-  { id: 'flower', name: 'Flower', stars: 0 },
-  { id: 'cap', name: 'Red cap', stars: 15 },
-  { id: 'horns', name: 'Dragon horns', stars: 35 },
-  { id: 'helmet', name: 'Knight helmet', stars: 60 },
-  { id: 'wizard', name: 'Wizard hat', stars: 90 },
-  { id: 'crown', name: 'Crown', stars: 130 },
-];
+const SWORD = (blade: string, shine: string, guard: string, hilt: string) => ({
+  rows: ['..k..', '.kwk.', '.kbk.', '.kbk.', '.kbk.', 'kgggk', '.khk.', '..k..'],
+  pal: { k: K, w: shine, b: blade, g: guard, h: hilt },
+});
+const WEAPON: Record<string, { rows: string[]; pal: Record<string, string> }> = {
+  stick: { rows: ['..g..', '.gyg.', '..g..', '..b..', '..b..', '..b..', '..b..', '..b..'], pal: { b: '#8a5a2e', g: '#a7f070', y: '#ffe14d' } },
+  woodsword: SWORD('#c48b4f', '#e0b878', '#6b4423', '#4a3020'),
+  ironsword: SWORD('#c2c8d4', '#ffffff', '#ffcd34', '#6b4423'),
+  goldsword: SWORD('#ffcd34', '#fff1a8', '#e83b3b', '#6b4423'),
+  wand: { rows: ['.y.y.', '..y..', 'yyyyy', '..y..', '.y.y.', '..p..', '..p..', '..p..'], pal: { y: '#ffe14d', p: '#7b3fb5' } },
+};
 
-export function drawHero(dir: 0 | 1 | 2 | 3, color: string, hat: HatId = 'none'): Pix {
+const SHIELD = (main: string, emblem: string, rim: string) => ({
+  rows: ['kkkkk', 'krmrk', 'kmemk', 'kmmmk', '.kmk.', '..k..'],
+  pal: { k: K, m: main, e: emblem, r: rim },
+});
+const SHIELDS: Record<string, { rows: string[]; pal: Record<string, string> }> = {
+  woodshield: SHIELD('#c48b4f', '#8a5a2e', '#e0b878'),
+  ironshield: SHIELD('#94b0c2', '#ffcd34', '#d8e4ec'),
+  dragonshield: SHIELD('#b13e53', '#ffcd34', '#ff8c1a'),
+};
+
+const CAPES: Record<string, string> = { redcape: '#e83b3b', bluecape: '#3b6fe8', royalcape: '#7b3fb5' };
+
+function capeArt(c: string): DirArt {
+  const pal = { k: K, c, d: shade(c, -0.3), y: '#ffcd34' };
+  return {
+    S: { rows: ['..kkkkkkkkkk..', '.kcccccccccck.', 'kcccccccccccck', 'kcccccccccccck', 'kdccccccccccdk', 'kdcccccccccccdk', 'kkkkkkkkkkkkkkk'], pal, x: 1, y: 9, back: true },
+    N: { rows: ['kkkkkkkk', 'kcccccck', 'kccccyck', 'kcccccck', 'kdccccdk', 'kkkkkkkk'], pal, x: 4, y: 9 },
+    E: { rows: ['..kk', '.kck', 'kcck', 'kccck', 'kdccck', 'kkkkkk'], pal, x: 1, y: 9, back: true },
+  };
+}
+
+export function drawHero(dir: 0 | 1 | 2 | 3, color: string, equip: Equipment = {}): Pix {
   const p = new Pix(16, 16);
   const pal = {
     k: '#1a1c2c',
@@ -204,12 +235,56 @@ export function drawHero(dir: 0 | 1 | 2 | 3, color: string, hat: HatId = 'none')
     y: '#ffcd34',
     B: '#4a3020',
   };
-  const rows = dir === 0 ? HERO.N : dir === 2 ? HERO.S : HERO.E;
-  p.sprite(rows, pal, 0, 0, dir === 3);
-  if (hat !== 'none') {
-    const h = HATS[hat];
-    p.sprite(h.rows, h.pal, 3, -1, dir === 3);
+  const flip = dir === 3;
+  const face: 'S' | 'N' | 'E' = dir === 0 ? 'N' : dir === 2 ? 'S' : 'E';
+  const layers: Layer[] = [];
+  if (equip.cape && CAPES[equip.cape]) layers.push(capeArt(CAPES[equip.cape])[face]);
+  const weapon = equip.weapon ? WEAPON[equip.weapon] : undefined;
+  const shield = equip.shield ? SHIELDS[equip.shield] : undefined;
+  if (weapon) {
+    const pos = { S: { x: 11, y: 6, back: false }, N: { x: 0, y: 6, back: true }, E: { x: 11, y: 5, back: false } }[face];
+    layers.push({ ...weapon, ...pos });
   }
+  if (shield) {
+    const pos = { S: { x: 0, y: 9, back: false }, N: { x: 11, y: 9, back: true }, E: { x: 5, y: 9, back: false } }[face];
+    layers.push({ ...shield, ...pos });
+  }
+  const draw = (l: Layer) => p.sprite(l.rows, l.pal, flip ? 16 - l.x - Math.max(...l.rows.map((r) => r.length)) : l.x, l.y, flip);
+  layers.filter((l) => l.back).forEach(draw);
+  p.sprite(face === 'N' ? HERO.N : face === 'S' ? HERO.S : HERO.E, pal, 0, 0, flip);
+  layers.filter((l) => !l.back).forEach(draw);
+  const head = equip.head ? HEAD[equip.head] : undefined;
+  if (head) p.sprite(head.rows, head.pal, 3, -1, flip);
+  return p;
+}
+
+/** Item picture for the shop. */
+export function drawItemIcon(id: string): Pix {
+  const p = new Pix(12, 12);
+  const head = HEAD[id];
+  const art = head ?? WEAPON[id] ?? SHIELDS[id];
+  if (art) {
+    const w = Math.max(...art.rows.map((r) => r.length));
+    p.sprite(art.rows, art.pal, Math.floor((12 - w) / 2), Math.floor((12 - art.rows.length) / 2));
+  } else if (CAPES[id]) {
+    const c = capeArt(CAPES[id]).N;
+    p.sprite(c.rows, c.pal, 2, 3);
+  }
+  return p;
+}
+
+/* ---------- Medals ---------- */
+
+export function drawMedal(colors: [string, string, string], ribbon: string, locked = false): Pix {
+  const p = new Pix(16, 16);
+  p.sprite(['.kkk..kkk.', '.krrk.krrk', '..krrkrrk.', '...krrrk..', '....krk...'], { k: K, r: ribbon }, 3, 0);
+  p.circle(8, 10.5, 5.5, K);
+  p.circle(8, 10.5, 4.6, colors[2]);
+  p.circle(7.6, 10.1, 3.8, colors[1]);
+  p.rect(6, 8, 2, 1, colors[0]);
+  p.rect(5, 9, 1, 2, colors[0]);
+  p.sprite(['..y..', '.yyy.', 'yyyyy', '.y.y.'], { y: colors[0] }, 6, 9);
+  if (locked) p.silhouette('#4a4a5a');
   return p;
 }
 

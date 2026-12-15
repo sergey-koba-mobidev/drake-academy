@@ -2,28 +2,30 @@ import { useState } from 'preact/hooks';
 import { save, settings, updateSettings, selectProfile, removeProfile, setProfile, exportSave, importSave, addProfile } from '../../save/store';
 import { HERO_COLORS, newProfile, type Profile } from '../../save/schema';
 import { CAMPAIGN, WORLDS } from '../../content/worlds';
-import { MEDALS } from '../../content/medals';
+import { ACHIEVEMENTS } from '../../content/achievements';
+import { levelsCompleted } from '../../content/medals';
 import { DRAGONS } from '../../content/dragons';
 import { totalCrystals, totalStars } from '../../core/progression';
 import type { Concept } from '../../core/level';
 import { Btn } from '../components/common';
 import { go } from '../router';
-import { t } from '../../i18n';
+import { t, LANGS, type Lang, type StringKey } from '../../i18n';
+import { worldName } from '../../i18n/content';
 import { startMusic, stopMusic } from '../../audio/music';
-import { say } from '../../audio/voice';
+import { say, hasVoice } from '../../audio/voice';
 
-const CONCEPTS: { id: Concept[]; label: string }[] = [
-  { id: ['sequence', 'turns'], label: 'Sequences & turning' },
-  { id: ['actions', 'power'], label: 'Actions & dragon powers' },
-  { id: ['debug'], label: 'Debugging (fixing bugs)' },
-  { id: ['loops', 'nested'], label: 'Loops & nested loops' },
-  { id: ['spells'], label: 'Procedures (spells)' },
-  { id: ['ifs', 'until'], label: 'Conditions & repeat-until' },
+const CONCEPTS: { id: Concept[]; label: StringKey }[] = [
+  { id: ['sequence', 'turns'], label: 'c_sequence' },
+  { id: ['actions', 'power'], label: 'c_actions' },
+  { id: ['debug'], label: 'c_debug' },
+  { id: ['loops', 'nested'], label: 'c_loops' },
+  { id: ['spells'], label: 'c_spells' },
+  { id: ['ifs', 'until'], label: 'c_ifs' },
 ];
 
 function minutes(ms: number) {
   const m = Math.round(ms / 60000);
-  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
+  return m < 60 ? t('minutes', { n: m }) : t('hours', { h: Math.floor(m / 60), m: m % 60 });
 }
 
 function ProfileProgress({ p }: { p: Profile }) {
@@ -33,9 +35,11 @@ function ProfileProgress({ p }: { p: Profile }) {
         <span>★ {totalStars(p)} / {CAMPAIGN.length * 3}</span>
         <span>💎 {totalCrystals(p)}</span>
         <span>🐉 {Object.keys(p.dragons).length} / {DRAGONS.length}</span>
-        <span>🏅 {Object.keys(p.medals).length} / {MEDALS.length}</span>
+        <span>🏆 {Object.keys(p.achievements).length} / {ACHIEVEMENTS.length}</span>
+        <span>✅ {levelsCompleted(p)}</span>
+        <span>🛡️ {p.owned.length} · 💰 {p.wallet}</span>
         <span>⏱ {minutes(p.stats.playMs)}</span>
-        <span>▶ {p.stats.runs} runs · {p.stats.fails} retries</span>
+        <span>▶ {t('runs', { runs: p.stats.runs, fails: p.stats.fails })}</span>
       </div>
       <table class="pp-worlds">
         <tbody>
@@ -44,7 +48,7 @@ function ProfileProgress({ p }: { p: Profile }) {
             return (
               <tr>
                 <td>
-                  {w.icon} {w.name}
+                  {w.icon} {worldName(w.id, w.name)}
                 </td>
                 <td>
                   <progress max={w.levels.length} value={done} />
@@ -57,7 +61,7 @@ function ProfileProgress({ p }: { p: Profile }) {
           })}
         </tbody>
       </table>
-      <h4>Concepts</h4>
+      <h4>{t('concepts')}</h4>
       <ul class="concepts">
         {CONCEPTS.map((c) => {
           const levels = CAMPAIGN.filter((l) => c.id.includes(l.concept));
@@ -65,7 +69,7 @@ function ProfileProgress({ p }: { p: Profile }) {
           const pct = levels.length ? Math.round((done / levels.length) * 100) : 0;
           return (
             <li>
-              <span>{c.label}</span>
+              <span>{t(c.label)}</span>
               <progress max={100} value={pct} /> <small>{pct}%</small>
             </li>
           );
@@ -92,9 +96,9 @@ export function ParentScreen() {
       .text()
       .then((txt) => {
         importSave(txt);
-        setMsg('Save imported ✔');
+        setMsg(t('imported'));
       })
-      .catch(() => setMsg('That file could not be read.'));
+      .catch(() => setMsg(t('importFailed')));
   };
   return (
     <div class="parent-screen">
@@ -104,13 +108,13 @@ export function ParentScreen() {
         </Btn>
         <div class="title">
           <b>👪 {t('parents')}</b>
-          <small>Progress, settings and saves</small>
+          <small>{t('parentsSub')}</small>
         </div>
       </header>
       <div class="parent-body">
         <section>
-          <h3>Players</h3>
-          {save.value.profiles.length === 0 && <p>No players yet.</p>}
+          <h3>{t('players')}</h3>
+          {save.value.profiles.length === 0 && <p>{t('noPlayers')}</p>}
           {save.value.profiles.map((p) => (
             <details open={save.value.profiles.length === 1}>
               <summary>
@@ -120,28 +124,28 @@ export function ParentScreen() {
               <div class="row-btns left">
                 <input
                   value={p.name}
-                  aria-label="Name"
+                  aria-label={t('name')}
                   onChange={(e) => setProfile({ ...p, name: (e.target as HTMLInputElement).value || p.name })}
                 />
                 <label class="check">
                   <input type="checkbox" checked={p.unlockAll} onChange={(e) => setProfile({ ...p, unlockAll: (e.target as HTMLInputElement).checked })} />
-                  Unlock all levels
+                  {t('unlockAll')}
                 </label>
                 <button
                   class="btn danger"
                   onClick={() => {
-                    if (confirm(`Reset all progress for ${p.name}?`)) setProfile({ ...newProfile(p.name, p.heroColor), id: p.id });
+                    if (confirm(t('confirmReset', { name: p.name }))) setProfile({ ...newProfile(p.name, p.heroColor), id: p.id });
                   }}
                 >
-                  Reset progress
+                  {t('resetProgress')}
                 </button>
                 <button
                   class="btn danger"
                   onClick={() => {
-                    if (confirm(`Delete ${p.name}?`)) removeProfile(p.id);
+                    if (confirm(t('confirmDelete', { name: p.name }))) removeProfile(p.id);
                   }}
                 >
-                  Delete player
+                  {t('deletePlayer')}
                 </button>
               </div>
             </details>
@@ -157,26 +161,37 @@ export function ParentScreen() {
               setNewName('');
             }}
           >
-            <input placeholder="New player name" value={newName} onInput={(e) => setNewName((e.target as HTMLInputElement).value)} />
+            <input placeholder={t('newPlayerName')} value={newName} onInput={(e) => setNewName((e.target as HTMLInputElement).value)} />
             <button class="btn" type="submit">
-              Add player
+              {t('addPlayer')}
             </button>
           </form>
         </section>
 
         <section>
-          <h3>Settings</h3>
+          <h3>{t('settings')}</h3>
+          <label class="range">
+            {t('language')}
+            <select value={s.lang} onChange={(e) => updateSettings({ lang: (e.target as HTMLSelectElement).value as Lang })} data-testid="lang-select">
+              {LANGS.map((l) => (
+                <option value={l.id}>
+                  {l.flag} {l.label}
+                </option>
+              ))}
+            </select>
+          </label>
           <label class="check">
             <input type="checkbox" checked={s.voice} onChange={(e) => updateSettings({ voice: (e.target as HTMLInputElement).checked })} />
-            Spoken instructions
+            {t('spoken')}
           </label>
           <label class="range">
-            Voice speed
+            {t('voiceSpeed')}
             <input type="range" min={0.6} max={1.3} step={0.05} value={s.voiceRate} onChange={(e) => updateSettings({ voiceRate: Number((e.target as HTMLInputElement).value) })} />
-            <button class="btn mini" onClick={() => say('Hello! I am the wise owl.', true)}>
+            <button class="btn mini" onClick={() => say(t('voiceTest'), true)}>
               🔊
             </button>
           </label>
+          {s.voice && !hasVoice.value && <p class="warn">⚠️ {t('noVoice')}</p>}
           <label class="check">
             <input
               type="checkbox"
@@ -188,33 +203,33 @@ export function ParentScreen() {
                 else stopMusic();
               }}
             />
-            Music
+            {t('music')}
           </label>
           <label class="check">
             <input type="checkbox" checked={s.sfx} onChange={(e) => updateSettings({ sfx: (e.target as HTMLInputElement).checked })} />
-            Sound effects
+            {t('sfx')}
           </label>
           <label class="range">
-            Break reminder
+            {t('breakReminder')}
             <select value={s.breakMinutes} onChange={(e) => updateSettings({ breakMinutes: Number((e.target as HTMLSelectElement).value) })}>
-              <option value={0}>Off</option>
-              <option value={10}>every 10 min</option>
-              <option value={15}>every 15 min</option>
-              <option value={20}>every 20 min</option>
-              <option value={30}>every 30 min</option>
+              <option value={0}>{t('off')}</option>
+              <option value={10}>{t('everyMin', { n: 10 })}</option>
+              <option value={15}>{t('everyMin', { n: 15 })}</option>
+              <option value={20}>{t('everyMin', { n: 20 })}</option>
+              <option value={30}>{t('everyMin', { n: 30 })}</option>
             </select>
           </label>
         </section>
 
         <section>
-          <h3>Save file</h3>
-          <p>Progress is stored on this device. Download a backup now and then, or move progress to another device.</p>
+          <h3>{t('saveFile')}</h3>
+          <p>{t('saveInfo')}</p>
           <div class="row-btns left">
             <button class="btn" onClick={download}>
-              ⬇ Export save
+              ⬇ {t('exportSave')}
             </button>
             <label class="btn">
-              ⬆ Import save
+              ⬆ {t('importSave')}
               <input type="file" accept="application/json" hidden onChange={(e) => (e.target as HTMLInputElement).files?.[0] && upload((e.target as HTMLInputElement).files![0])} />
             </label>
           </div>
@@ -222,11 +237,11 @@ export function ParentScreen() {
         </section>
 
         <section>
-          <h3>About</h3>
+          <h3>{t('about')}</h3>
           <p>
-            Drake Academy teaches early coding ideas: sequences, relative turns, debugging, loops, procedures and conditions. Every block is a picture and every instruction is spoken, so no reading is needed. There are no timers, lives or game overs: a mistake keeps the program and highlights the block that went wrong.
+            {t('aboutText')}
           </p>
-          <p>Version {__APP_VERSION__}</p>
+          <p>{t('version', { v: __APP_VERSION__ })}</p>
         </section>
       </div>
     </div>

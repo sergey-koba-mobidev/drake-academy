@@ -4,7 +4,7 @@ import type { ListRef } from '../../core/program';
 import type { LoopInfo } from '../../core/interpreter';
 import type { Theme } from '../../content/worlds';
 import { makeBlock } from '../../core/program';
-import { BLOCK_CLASS, BLOCK_LABEL, BlockIcon, SENSOR_LABEL, SensorIcon } from '../icons';
+import { BLOCK_CLASS, blockLabel, BlockIcon, sensorLabel, SensorIcon } from '../icons';
 import { sfx } from '../../audio/sfx';
 import type { EditorState } from './editorState';
 import { t } from '../../i18n';
@@ -110,8 +110,8 @@ export function Palette(props: {
       {blocks.map((type) => (
         <button
           class={`block pal ${BLOCK_CLASS[type]} ${hint === type ? 'pulse' : ''}`}
-          aria-label={BLOCK_LABEL[type]}
-          title={BLOCK_LABEL[type]}
+          aria-label={blockLabel(type)}
+          title={blockLabel(type)}
           data-testid={`pal-${type}`}
           disabled={locked}
           onPointerDown={(e) =>
@@ -182,7 +182,7 @@ function BlockView({ b, i, ...p }: ListProps & { b: Block; i: number }) {
 
   if (!b.body) {
     return (
-      <div class={cls} onPointerDown={onDown} aria-label={BLOCK_LABEL[b.type]} data-testid={`blk-${b.type}`}>
+      <div class={cls} onPointerDown={onDown} aria-label={blockLabel(b.type)} data-testid={`blk-${b.type}`}>
         <BlockIcon type={b.type} color={p.powerColor} />
       </div>
     );
@@ -197,7 +197,7 @@ function BlockView({ b, i, ...p }: ListProps & { b: Block; i: number }) {
         {b.type === 'repeat' && (
           <button
             class="badge"
-            aria-label={`Repeat ${b.n} times. Tap to change.`}
+            aria-label={t('repeatTimes', { n: b.n ?? 2 })}
             data-testid="repeat-badge"
             disabled={locked}
             onPointerDown={(e) => e.stopPropagation()}
@@ -212,7 +212,7 @@ function BlockView({ b, i, ...p }: ListProps & { b: Block; i: number }) {
         {b.type === 'if' && (
           <button
             class="sensor"
-            aria-label={`If ${SENSOR_LABEL[b.sensor as Sensor]}. Tap to change.`}
+            aria-label={t('sensorTap', { what: sensorLabel(b.sensor as Sensor) })}
             disabled={locked || ed.sensors.length < 2}
             onPointerDown={(e) => e.stopPropagation()}
             onClick={() => {

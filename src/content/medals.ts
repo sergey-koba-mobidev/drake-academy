@@ -1,56 +1,27 @@
 import type { Profile } from '../save/schema';
-import { CAMPAIGN, LEVEL_BY_ID, WORLDS } from './worlds';
+import { ALL_LEVELS } from './worlds';
+
+export type MedalTier = 'bronze' | 'silver' | 'gold' | 'platinum' | 'crystal';
 
 export interface MedalDef {
-  id: string;
+  id: MedalTier;
   name: string;
-  icon: string;
-  desc: string;
-  /** medal color tier */
-  metal: 'bronze' | 'silver' | 'gold' | 'rainbow';
-  check: (p: Profile) => boolean;
+  /** levels to complete */
+  levels: number;
+  colors: [string, string, string];
 }
 
-const levelsWhere = (p: Profile, f: (id: string, l: Profile['levels'][string]) => boolean) =>
-  Object.entries(p.levels).filter(([id, l]) => l.rescued && f(id, l)).length;
-const worldDone = (p: Profile, i: number) => WORLDS[i].levels.every((l) => p.levels[l.id]?.rescued);
-const stars = (p: Profile) => Object.values(p.levels).reduce((a, l) => a + l.stars, 0);
-const crystals = (p: Profile) => Object.values(p.levels).reduce((a, l) => a + l.crystals, 0);
-const dragonCount = (p: Profile) => Object.keys(p.dragons).length;
-const debugFixed = (p: Profile) => levelsWhere(p, (id) => !!LEVEL_BY_ID[id]?.debug);
-
+/** Medals for the number of levels completed (campaign + trials). */
 export const MEDALS: MedalDef[] = [
-  { id: 'first-steps', name: 'First Steps', icon: '👣', desc: 'Finish your very first level', metal: 'bronze', check: (p) => !!p.levels['w1-01']?.rescued },
-  { id: 'turn-master', name: 'Turn Master', icon: '🔄', desc: 'Finish Ember Meadow', metal: 'silver', check: (p) => worldDone(p, 0) },
-  { id: 'jumping-jack', name: 'Jumping Jack', icon: '🦘', desc: 'Finish Rocky Hills', metal: 'silver', check: (p) => worldDone(p, 1) },
-  { id: 'loop-wizard', name: 'Loop Wizard', icon: '🔁', desc: 'Solve 5 levels using Repeat', metal: 'gold', check: (p) => levelsWhere(p, (_, l) => !!l.usedRepeat) >= 5 },
-  { id: 'loop-in-loop', name: 'Loop-de-Loop', icon: '🌀', desc: 'Solve a level with a loop inside a loop', metal: 'gold', check: (p) => levelsWhere(p, (_, l) => !!l.usedNested) >= 1 },
-  { id: 'spell-caster', name: 'Spell Caster', icon: '📜', desc: 'Cast a spell 3 times in one level', metal: 'gold', check: (p) => levelsWhere(p, (_, l) => (l.spellCalls ?? 0) >= 3) >= 1 },
-  { id: 'clever-dragon', name: 'Clever Dragon', icon: '🤔', desc: 'Solve a level with an If block', metal: 'gold', check: (p) => levelsWhere(p, (_, l) => !!l.usedIf) >= 1 },
-  { id: 'never-give-up', name: 'Never Give Up', icon: '🏃', desc: 'Solve a level with Repeat Until', metal: 'gold', check: (p) => levelsWhere(p, (_, l) => !!l.usedUntil) >= 1 },
-  { id: 'bug-hunter-1', name: 'Bug Hunter', icon: '🐞', desc: 'Fix 2 broken programs', metal: 'bronze', check: (p) => debugFixed(p) >= 2 },
-  { id: 'bug-hunter-2', name: 'Bug Detective', icon: '🔍', desc: 'Fix 5 broken programs', metal: 'silver', check: (p) => debugFixed(p) >= 5 },
-  { id: 'bug-hunter-3', name: 'Bug Master', icon: '🦸', desc: 'Fix 10 broken programs', metal: 'gold', check: (p) => debugFixed(p) >= 10 },
-  { id: 'tiny-code', name: 'Tiny Code', icon: '🤏', desc: 'Get the tiny-code star in 10 levels', metal: 'silver', check: (p) => levelsWhere(p, (_, l) => l.tiny) >= 10 },
-  { id: 'crystals-1', name: 'Crystal Finder', icon: '💎', desc: 'Collect 25 crystals', metal: 'bronze', check: (p) => crystals(p) >= 25 },
-  { id: 'crystals-2', name: 'Crystal Hoarder', icon: '💰', desc: 'Collect 100 crystals', metal: 'silver', check: (p) => crystals(p) >= 100 },
-  { id: 'crystals-3', name: 'Crystal King', icon: '👑', desc: 'Collect 200 crystals', metal: 'gold', check: (p) => crystals(p) >= 200 },
-  { id: 'stars-50', name: 'Star Catcher', icon: '⭐', desc: 'Earn 50 stars', metal: 'silver', check: (p) => stars(p) >= 50 },
-  { id: 'stars-150', name: 'Superstar', icon: '🌟', desc: 'Earn 150 stars', metal: 'gold', check: (p) => stars(p) >= 150 },
-  { id: 'friends-6', name: 'Dragon Friend', icon: '🐲', desc: 'Rescue 6 different dragons', metal: 'silver', check: (p) => dragonCount(p) >= 6 },
-  { id: 'friends-12', name: 'Dragon Keeper', icon: '🏰', desc: 'Rescue 12 different dragons', metal: 'gold', check: (p) => dragonCount(p) >= 12 },
-  { id: 'grown-up', name: 'All Grown Up', icon: '🐉', desc: 'Raise a dragon to adult', metal: 'gold', check: (p) => Object.values(p.dragons).some((d) => d?.tier === 'adult') },
-  { id: 'explorer', name: 'Explorer', icon: '🥚', desc: 'Find a hidden egg', metal: 'bronze', check: (p) => p.eggs.length >= 1 },
-  { id: 'egg-hunter', name: 'Egg Hunter', icon: '🧺', desc: 'Find 5 hidden eggs', metal: 'gold', check: (p) => p.eggs.length >= 5 },
-  { id: 'shiny', name: 'Sparkle Spotter', icon: '✨', desc: 'Find a shiny dragon', metal: 'rainbow', check: (p) => Object.values(p.dragons).some((d) => d?.shiny) },
-  { id: 'builder', name: 'Level Builder', icon: '🛠️', desc: 'Build and beat your own level', metal: 'silver', check: (p) => p.stats.customWins >= 1 },
-  { id: 'legend', name: 'Legend', icon: '🌈', desc: 'Rescue Aurora on Rainbow Peak', metal: 'rainbow', check: (p) => !!p.dragons.aurora },
-  { id: 'perfect', name: 'Perfect Coder', icon: '🏆', desc: 'Get 3 stars on every level', metal: 'rainbow', check: (p) => CAMPAIGN.every((l) => p.levels[l.id]?.stars === 3) },
+  { id: 'bronze', name: 'Bronze medal', levels: 5, colors: ['#e0a070', '#b8703c', '#7a4420'] },
+  { id: 'silver', name: 'Silver medal', levels: 15, colors: ['#ffffff', '#c2c8d4', '#7b8494'] },
+  { id: 'gold', name: 'Gold medal', levels: 30, colors: ['#fff1a8', '#ffcd34', '#c48a10'] },
+  { id: 'platinum', name: 'Platinum medal', levels: 50, colors: ['#f0fbff', '#b8e0e8', '#6a9aa8'] },
+  { id: 'crystal', name: 'Crystal medal', levels: ALL_LEVELS.length, colors: ['#f6e0ff', '#c77dff', '#73eff7'] },
 ];
 
-export const MEDAL_BY_ID = Object.fromEntries(MEDALS.map((m) => [m.id, m]));
+export const levelsCompleted = (p: Profile) => ALL_LEVELS.filter((l) => p.levels[l.id]?.rescued).length;
 
-/** Returns ids of medals newly earned by this profile. */
-export function evaluateMedals(p: Profile): string[] {
-  return MEDALS.filter((m) => !p.medals[m.id] && m.check(p)).map((m) => m.id);
-}
+export const medalsEarned = (p: Profile) => MEDALS.filter((m) => levelsCompleted(p) >= m.levels);
+
+export const nextMedal = (p: Profile) => MEDALS.find((m) => levelsCompleted(p) < m.levels);

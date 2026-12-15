@@ -413,4 +413,14 @@ All phases (0–8) are implemented. Differences from the plan above:
 - **Rescue rule:** the hero rescues a dragon by walking into, hitting or using a power on its trap. Every level ends with a rescue. A known dragon gains a heart (first clear, or a better star score on replay). 3 hearts make a teen, and 6 hearts plus the dragon's trial make an adult. Aurora (legendary) grows as other dragons become adults.
 - **Voice** uses the browser's speech synthesis; recorded voice lines are not done yet.
 - **Lint:** strict TypeScript (`tsc --noEmit`) is the lint step; ESLint/Prettier were not added.
-- **Not done yet:** localization beyond English (strings are already centralized in `src/i18n/en.ts`), hand-drawn art, recorded audio.
+- **Not done yet:** hand-drawn art, recorded audio.
+
+### Update 2 (2026-12-15)
+
+- **Dragon Book** shows every form (baby, teen, adult) as a separate card: 39 to discover. Undiscovered forms are silhouettes with a spoken hint (hearts needed, trial).
+- **Languages:** English, Ukrainian and Polish for the UI and all game content (levels, owl lines, dragon facts). The language is picked with flags on the first screen or in Parents settings, and the browser language is the default. Speech uses a voice for the chosen language; Parents shows a warning if the device has none. Tests check that every key and placeholder is translated.
+- **Obstacles:** each world mixes 3–6 obstacle styles (trees, pines, bushes, hills, stumps, rocks, cliffs, cacti, stalagmites, glowing mushrooms, barrels, anvils, clouds, statues, reeds, toadstools...).
+- **Hero Shop:** crystals are now a wallet. A level pays its new crystals plus 3 for every new star. They buy 18 items in 4 slots (head, weapon, shield, cape), drawn on the hero in all 4 directions. Old saves get the crystals they would have earned, and an old hat becomes an owned helmet.
+- **Achievements** (renamed from medals; 29 including new shop and book ones). **Medals** are now bronze/silver/gold/platinum/crystal for 5/15/30/50/all levels completed.
+- **Home screen** (after picking a player): the hero in their gear with the latest dragon, a big Play button, the medal shelf with progress to the next medal, and buttons for the Book, Shop, Achievements and Maker.
+- **Soundtrack:** every level has its own procedurally composed chiptune. The world sets the style (scale, tempo, instruments, groove) and the level id seeds the melody and chords. Menus have their own theme.

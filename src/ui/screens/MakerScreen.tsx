@@ -7,25 +7,25 @@ import { THEMES } from '../../content/worlds';
 import { heroUrl, itemUrl, tileUrl, trappedUrl } from '../../art/canvas';
 import { Btn, Px } from '../components/common';
 import { go } from '../router';
-import { t } from '../../i18n';
+import { t, type StringKey } from '../../i18n';
 import { sfx } from '../../audio/sfx';
 import type { Tile } from '../../core/types';
 
 const TOOLS: { ch: string; tile?: Tile; label: string }[] = [
-  { ch: '.', tile: 'floor', label: 'Grass' },
-  { ch: '#', tile: 'wall', label: 'Tree' },
-  { ch: 'c', label: 'Crystal' },
-  { ch: 'O', tile: 'hole', label: 'Hole' },
-  { ch: '^', tile: 'spikes', label: 'Spikes' },
-  { ch: '~', tile: 'water', label: 'Water' },
-  { ch: 'X', tile: 'crate', label: 'Crate' },
-  { ch: 'I', tile: 'ice', label: 'Ice' },
-  { ch: 'B', tile: 'boulder', label: 'Boulder' },
-  { ch: 'L', tile: 'lava', label: 'Lava' },
-  { ch: 'r', tile: 'red', label: 'Red tile' },
-  { ch: 'b', tile: 'blue', label: 'Blue tile' },
-  { ch: 'H', label: 'Hero' },
-  { ch: 'D', label: 'Dragon' },
+  { ch: '.', tile: 'floor', label: 'tool_floor' },
+  { ch: '#', tile: 'wall', label: 'tool_wall' },
+  { ch: 'c', label: 'tool_crystal' },
+  { ch: 'O', tile: 'hole', label: 'tool_hole' },
+  { ch: '^', tile: 'spikes', label: 'tool_spikes' },
+  { ch: '~', tile: 'water', label: 'tool_water' },
+  { ch: 'X', tile: 'crate', label: 'tool_crate' },
+  { ch: 'I', tile: 'ice', label: 'tool_ice' },
+  { ch: 'B', tile: 'boulder', label: 'tool_boulder' },
+  { ch: 'L', tile: 'lava', label: 'tool_lava' },
+  { ch: 'r', tile: 'red', label: 'tool_red' },
+  { ch: 'b', tile: 'blue', label: 'tool_blue' },
+  { ch: 'H', label: 'tool_hero' },
+  { ch: 'D', label: 'tool_dragon' },
 ];
 const CH_TILE: Record<string, Tile> = Object.fromEntries(TOOLS.filter((x) => x.tile).map((x) => [x.ch, x.tile!]));
 const DIRS: DirLetter[] = ['N', 'E', 'S', 'W'];
@@ -51,7 +51,7 @@ export function MakerScreen({ id }: { id?: string }) {
       parseMap(map, facing);
       return null;
     } catch (e) {
-      return (e as Error).message.includes('hero') ? 'Place one hero 🧒' : 'Place one dragon 🐉';
+      return (e as Error).message.includes('hero') ? t('placeHero') : t('placeDragon');
     }
   }, [map, facing]);
 
@@ -73,7 +73,7 @@ export function MakerScreen({ id }: { id?: string }) {
   const persist = (): string => {
     const lvl: CustomLevel = {
       id: levelId ?? `c${Date.now().toString(36)}`,
-      name: existing?.name ?? `My level ${p.customLevels.length + 1}`,
+      name: existing?.name ?? t('myLevelName', { n: p.customLevels.length + 1 }),
       map,
       facing,
       created: existing?.created ?? new Date().toISOString(),
@@ -89,7 +89,7 @@ export function MakerScreen({ id }: { id?: string }) {
 
   const cellImg = (ch: string) => {
     if (ch === 'c') return itemUrl('crystal');
-    if (ch === 'H') return heroUrl(DIRS.indexOf(facing) as 0, p.heroColor, p.hat);
+    if (ch === 'H') return heroUrl(DIRS.indexOf(facing) as 0, p.heroColor, p.equip);
     if (ch === 'D') return trappedUrl('ember');
     return null;
   };
@@ -97,12 +97,12 @@ export function MakerScreen({ id }: { id?: string }) {
   return (
     <div class="maker-screen">
       <header class="topbar">
-        <Btn onClick={() => go({ name: 'map' })} label={t('back')} class="icon">
+        <Btn onClick={() => go({ name: 'home' })} label={t('back')} class="icon">
           ⬅
         </Btn>
         <div class="title">
           <b>🛠️ {t('maker')}</b>
-          <small>Build a level, then play it!</small>
+          <small>{t('makerHint')}</small>
         </div>
         <Btn onClick={() => error === null && go({ name: 'custom', id: persist() })} label={t('play')} class="big primary" disabled={error !== null} testId="maker-play">
           ▶
@@ -111,8 +111,8 @@ export function MakerScreen({ id }: { id?: string }) {
       <div class="maker-body">
         <div class="tools">
           {TOOLS.map((tl) => (
-            <button class={`tool ${tool === tl.ch ? 'on' : ''}`} onClick={() => setTool(tl.ch)} aria-label={tl.label} title={tl.label}>
-              <Px src={tl.tile ? tileUrl(tl.tile, theme, 1) : tl.ch === 'c' ? itemUrl('crystal') : tl.ch === 'H' ? heroUrl(2, p.heroColor, p.hat) : trappedUrl('ember')} size={44} />
+            <button class={`tool ${tool === tl.ch ? 'on' : ''}`} onClick={() => setTool(tl.ch)} aria-label={t(tl.label as StringKey)} title={t(tl.label as StringKey)}>
+              <Px src={tl.tile ? tileUrl(tl.tile, theme, 1) : tl.ch === 'c' ? itemUrl('crystal') : tl.ch === 'H' ? heroUrl(2, p.heroColor, p.equip) : trappedUrl('ember')} size={44} />
             </button>
           ))}
         </div>
@@ -145,19 +145,19 @@ export function MakerScreen({ id }: { id?: string }) {
           </div>
           {error && <p class="maker-error">{error}</p>}
           <div class="row-btns">
-            <Btn onClick={() => resize(-1, 0)} label="Narrower">⬅➡ −</Btn>
-            <Btn onClick={() => resize(1, 0)} label="Wider">⬅➡ +</Btn>
-            <Btn onClick={() => resize(0, -1)} label="Shorter">⬆⬇ −</Btn>
-            <Btn onClick={() => resize(0, 1)} label="Taller">⬆⬇ +</Btn>
-            <Btn onClick={() => setFacing(DIRS[(DIRS.indexOf(facing) + 1) % 4])} label="Turn hero">
-              <Px src={heroUrl(DIRS.indexOf(facing) as 0, p.heroColor, p.hat)} size={28} /> ↻
+            <Btn onClick={() => resize(-1, 0)} label={t('narrower')}>⬅➡ −</Btn>
+            <Btn onClick={() => resize(1, 0)} label={t('wider')}>⬅➡ +</Btn>
+            <Btn onClick={() => resize(0, -1)} label={t('shorter')}>⬆⬇ −</Btn>
+            <Btn onClick={() => resize(0, 1)} label={t('taller')}>⬆⬇ +</Btn>
+            <Btn onClick={() => setFacing(DIRS[(DIRS.indexOf(facing) + 1) % 4])} label={t('turnHero')}>
+              <Px src={heroUrl(DIRS.indexOf(facing) as 0, p.heroColor, p.equip)} size={28} /> ↻
             </Btn>
             <Btn onClick={() => setMap(blank(map[0].length, map.length))} label={t('clear')}>🗑️</Btn>
           </div>
         </div>
         <div class="my-levels">
-          <h3>My levels</h3>
-          {p.customLevels.length === 0 && <p>None yet.</p>}
+          <h3>{t('myLevels')}</h3>
+          {p.customLevels.length === 0 && <p>{t('noLevels')}</p>}
           {p.customLevels.map((l) => (
             <div class="my-level">
               <span>{l.name}</span>
@@ -168,11 +168,11 @@ export function MakerScreen({ id }: { id?: string }) {
                   setFacing(l.facing);
                   setLevelId(l.id);
                 }}
-                label="Edit"
+                label={t('edit')}
               >
                 ✏️
               </Btn>
-              <Btn onClick={() => updateProfile((pp) => (pp.customLevels = pp.customLevels.filter((x) => x.id !== l.id)))} label="Delete">
+              <Btn onClick={() => updateProfile((pp) => (pp.customLevels = pp.customLevels.filter((x) => x.id !== l.id)))} label={t('delete')}>
                 🗑️
               </Btn>
             </div>
