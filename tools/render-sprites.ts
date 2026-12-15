@@ -58,3 +58,26 @@ SHOP.slice(0, 8).forEach((it, i) => ob.blit(drawItemIcon(it.id), i * 17 * S, (th
 MEDALS.forEach((m, i) => ob.blit(drawMedal(m.colors, '#e83b3b'), i * 17 * S, (themes.length + 5) * 17 * S, S));
 writePng('tools/out/obstacles.png', ob.w, ob.h, ob.data);
 console.log('wrote tools/out/dragons.png, tiles.png and obstacles.png');
+
+// level-picker trails, side by side
+{
+  const { drawTrail, drawHazard, trailLayout } = await import('../src/art/trail');
+  const { WORLDS } = await import('../src/content/worlds');
+  const pics = WORLDS.map((w) => {
+    const L = trailLayout(w);
+    const pic = drawTrail(w, L);
+    L.hazards.forEach((hz) => pic.blit(drawHazard(hz.kind, w.theme), Math.round(hz.at.x * 16 - 8), Math.round(hz.at.y * 16 - 8)));
+    L.nodes.forEach((n) => pic.circle(n.x * 16, n.y * 16, 8, '#fff8e7'));
+    L.spots.forEach((n) => pic.circle(n.x * 16, n.y * 16, 3, '#ff00ff'));
+    return pic;
+  });
+  const sheetT = new Pix(pics.reduce((a, p) => a + p.w + 8, 0), Math.max(...pics.map((p) => p.h)));
+  let x0 = 0;
+  for (const pic of pics) {
+    sheetT.blit(pic, x0, 0);
+    x0 += pic.w + 8;
+  }
+  const big = new Pix(sheetT.w * 3, sheetT.h * 3);
+  big.blit(sheetT, 0, 0, 3);
+  writePng('tools/out/trails.png', big.w, big.h, big.data);
+}

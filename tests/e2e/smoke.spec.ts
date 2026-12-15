@@ -49,6 +49,11 @@ test('plays the first level and rescues Ember', async ({ page }, info) => {
 
   // spend crystals in the hero shop
   await page.getByRole('button', { name: 'Back' }).click();
+  // the trail: level 1 done, its trap cleared, Ember hangs out next to it
+  await expect(page.getByTestId('node-w1-01')).toHaveClass(/done/);
+  await expect(page.locator('.trail-dragon.friend')).toHaveCount(1);
+  await expect(page.locator('.trail-hazard')).toHaveCount(10);
+  await page.screenshot({ path: `test-results/shots/${info.project.name}-map-progress.png` });
   await page.getByTestId('nav-home').click();
   await expect(page.getByTestId('medal-bronze')).toBeVisible();
   await page.screenshot({ path: `test-results/shots/${info.project.name}-home.png` });

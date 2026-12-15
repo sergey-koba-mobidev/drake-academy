@@ -1,6 +1,7 @@
 import type { DragonId, Tier, Tile } from '../core/types';
 import type { Equipment } from '../save/schema';
-import type { Theme } from '../content/worlds';
+import type { Theme, WorldDef } from '../content/worlds';
+import { drawHazard, drawScenery, drawTrail } from './trail';
 import { Pix } from './pix';
 import { drawDragon, drawHero, drawItemIcon, drawMedal, drawOwl, drawTrap } from './sprites';
 import { drawItem, drawTile } from './tiles';
@@ -61,3 +62,10 @@ export const tileUrl = (tile: Tile, theme: Theme, variant = 0) => {
   if (!themeIds.has(theme)) themeIds.set(theme, themeKey++);
   return cached(`t-${tile}-${themeIds.get(theme)}-${variant}`, () => drawTile(tile, theme, variant), 4);
 };
+
+export const trailUrl = (world: WorldDef) => cached(`trail-${world.id}`, () => drawTrail(world), 1);
+export const hazardUrl = (kind: Tile, theme: Theme) => {
+  if (!themeIds.has(theme)) themeIds.set(theme, themeKey++);
+  return cached(`hz-${kind}-${themeIds.get(theme)}`, () => drawHazard(kind, theme), 4);
+};
+export const sceneryUrl = (world: WorldDef) => cached(`scenery-${world.id}`, () => drawScenery(world), 1);
