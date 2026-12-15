@@ -13,6 +13,7 @@ import { ParentScreen } from './screens/ParentScreen';
 import { MakerScreen } from './screens/MakerScreen';
 import { customToLevel } from './customLevel';
 import { Modal, Owl } from './components/common';
+import { VoiceHelp, voiceHelpDue } from './components/VoiceHelp';
 import { needRefresh, applyUpdate } from '../pwa';
 import { t } from '../i18n';
 import { setTrack, startMusic, stopMusic } from '../audio/music';
@@ -107,6 +108,8 @@ export function App() {
   return (
     <>
       <Screen />
+      {/* ask a grown-up to add a voice; never pops up in the middle of a level */}
+      {voiceHelpDue() && ['title', 'home', 'map'].includes(route.value.name) && <VoiceHelp onClose={() => undefined} />}
       {breakDue && (
         <Modal onClose={dismissBreak} class="break">
           <Owl text={t('breakTime')} />

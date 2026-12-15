@@ -61,6 +61,8 @@ export interface Settings {
   music: boolean;
   sfx: boolean;
   breakMinutes: number;
+  /** languages for which the grown-up already saw the "add a voice" help */
+  voiceHelpSeen: string[];
 }
 
 export interface SaveData {
@@ -89,6 +91,7 @@ export const defaultSettings = (): Settings => ({
   music: true,
   sfx: true,
   breakMinutes: 20,
+  voiceHelpSeen: [],
 });
 
 export const emptySave = (): SaveData => ({ version: 2, profiles: [], activeId: null, settings: defaultSettings() });

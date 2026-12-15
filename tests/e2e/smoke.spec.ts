@@ -1,5 +1,24 @@
 import { expect, test, type Page } from '@playwright/test';
 
+// The test browser has no speech voices. Give every test a fake English voice (and silent speech),
+// so the "add a voice" help only shows where a test expects it.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    const voices = [{ lang: 'en-US', name: 'Test English', localService: true, default: true, voiceURI: 'test-en' }];
+    const synth = {
+      getVoices: () => voices,
+      speak: () => undefined,
+      cancel: () => undefined,
+      addEventListener: () => undefined,
+      speaking: false,
+    };
+    Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
+    (window as unknown as { SpeechSynthesisUtterance: unknown }).SpeechSynthesisUtterance = class {
+      constructor(public text: string) {}
+    };
+  });
+});
+
 async function newPlayer(page: Page, name = 'Tester') {
   await page.goto('./');
   await page.getByTestId('name').fill(name);
@@ -106,15 +125,25 @@ test('switches language to Ukrainian and Polish', async ({ page }, info) => {
   await page.goto('./');
   await page.getByTestId('lang-uk').click();
   await expect(page.locator('.logo')).toHaveText('Академія драконів');
+  // no Ukrainian voice on this "device": a grown-up gets the how-to window once
+  await expect(page.getByTestId('voice-steps')).toBeVisible();
+  await page.screenshot({ path: `test-results/shots/${info.project.name}-uk-voice-help.png` });
+  await page.getByTestId('voice-check').click();
+  await expect(page.locator('.voice-help .note')).toBeVisible();
+  await page.getByTestId('voice-text-only').click();
+  await expect(page.getByTestId('voice-steps')).toHaveCount(0);
   await page.getByTestId('name').fill('Тарас');
   await page.getByTestId('start').click();
   await expect(page.getByTestId('play')).toHaveText(/Грати/);
+  await expect(page.getByTestId('voice-steps')).toHaveCount(0); // only once per language
   await page.getByTestId('nav-book').click();
   await page.screenshot({ path: `test-results/shots/${info.project.name}-uk-book.png` });
   await page.getByRole('button', { name: 'Назад' }).click();
   await page.getByTestId('switch-player').click();
   await page.getByTestId('lang-pl').click();
   await expect(page.locator('.logo')).toHaveText('Akademia Smoków');
+  await page.getByTestId('voice-text-only').click();
   await page.getByTestId('lang-en').click();
   await expect(page.locator('.logo')).toHaveText('Drake Academy');
+  await expect(page.getByTestId('voice-steps')).toHaveCount(0);
 });

@@ -12,7 +12,8 @@ import { go } from '../router';
 import { t, LANGS, type Lang, type StringKey } from '../../i18n';
 import { worldName } from '../../i18n/content';
 import { startMusic, stopMusic } from '../../audio/music';
-import { say, hasVoice } from '../../audio/voice';
+import { say, voiceStatus } from '../../audio/voice';
+import { VoiceHelp } from '../components/VoiceHelp';
 
 const CONCEPTS: { id: Concept[]; label: StringKey }[] = [
   { id: ['sequence', 'turns'], label: 'c_sequence' },
@@ -83,6 +84,7 @@ export function ParentScreen() {
   const s = settings.value;
   const [msg, setMsg] = useState('');
   const [newName, setNewName] = useState('');
+  const [help, setHelp] = useState(false);
   const download = () => {
     const blob = new Blob([exportSave()], { type: 'application/json' });
     const a = document.createElement('a');
@@ -187,11 +189,19 @@ export function ParentScreen() {
           <label class="range">
             {t('voiceSpeed')}
             <input type="range" min={0.6} max={1.3} step={0.05} value={s.voiceRate} onChange={(e) => updateSettings({ voiceRate: Number((e.target as HTMLInputElement).value) })} />
-            <button class="btn mini" onClick={() => say(t('voiceTest'), true)}>
+            <button class="btn mini" onClick={() => (voiceStatus.value === 'missing' ? setHelp(true) : say(t('voiceTest'), true))}>
               🔊
             </button>
           </label>
-          {s.voice && !hasVoice.value && <p class="warn">⚠️ {t('noVoice')}</p>}
+          {voiceStatus.value === 'missing' && (
+            <p class="warn">
+              ⚠️ {t('noVoice')}{' '}
+              <button class="btn mini" onClick={() => setHelp(true)} data-testid="voice-help-btn">
+                {t('voiceHelpBtn')}
+              </button>
+            </p>
+          )}
+          {help && <VoiceHelp onClose={() => setHelp(false)} />}
           <label class="check">
             <input
               type="checkbox"

@@ -6,7 +6,7 @@ import { ukContent } from './content/uk';
 import { plContent } from './content/pl';
 import { contentStrings } from '../../tools/dump-content';
 
-const holes = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
+const holes = (s: string) => [...new Set([...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]))].sort().join(",");
 
 describe('translations', () => {
   const content = contentStrings();
@@ -22,4 +22,17 @@ describe('translations', () => {
       expect(missing).toEqual([]);
     });
   }
+});
+
+import { detectPlatform } from '../ui/components/VoiceHelp';
+
+describe('voice help platform', () => {
+  it('detects common devices', () => {
+    expect(detectPlatform('Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X)', 5)).toBe('ios');
+    expect(detectPlatform('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari', 5)).toBe('ios'); // iPadOS desktop mode
+    expect(detectPlatform('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome', 0)).toBe('mac');
+    expect(detectPlatform('Mozilla/5.0 (Linux; Android 14; SM-X200) Chrome', 5)).toBe('android');
+    expect(detectPlatform('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome', 0)).toBe('windows');
+    expect(detectPlatform('Mozilla/5.0 (X11; Linux x86_64) Chrome', 0)).toBe('linux');
+  });
 });

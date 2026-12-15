@@ -1701,3 +1701,22 @@ select {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* ---------- voice help ---------- */
+.voice-help h2 {
+  margin-top: 0;
+  font-size: 1.3rem;
+}
+.voice-help .steps {
+  background: #fff;
+  border: 3px dashed var(--ink);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-weight: 700;
+  line-height: 1.5;
+  user-select: text;
+}
+.voice-help .note {
+  font-weight: 800;
+  color: #5d3fa8;
+}
