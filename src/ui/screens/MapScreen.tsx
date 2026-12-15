@@ -9,7 +9,7 @@ import { t } from '../../i18n';
 import { levelName, worldName, worldSubtitle } from '../../i18n/content';
 import { sfx } from '../../audio/sfx';
 
-export function MapScreen({ world: initial = 0 }: { world?: number }) {
+export function MapScreen({ world: initial }: { world?: number }) {
   const p = profile.value!;
   // default to the newest unlocked world
   const latest = WORLDS.reduce((acc, _, i) => (isWorldUnlocked(p, i) ? i : acc), 0);

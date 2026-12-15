@@ -1,4 +1,3 @@
-import { useEffect } from 'preact/hooks';
 import { profile } from '../../save/store';
 import { heroUrl, itemUrl, dragonUrl } from '../../art/canvas';
 import { totalStars } from '../../core/progression';
@@ -8,7 +7,6 @@ import { Btn, Px } from '../components/common';
 import { MedalShelf, MEDAL_KEY } from '../components/MedalShelf';
 import { go } from '../router';
 import { t } from '../../i18n';
-import { say } from '../../audio/voice';
 import { sfx } from '../../audio/sfx';
 import { formsFound } from './BookScreen';
 
@@ -19,10 +17,6 @@ export function HomeScreen() {
   const progress = nm ? t('nextMedal', { n: nm.levels - done, medal: t(MEDAL_KEY[nm.id]) }) : t('allMedals');
   // the latest rescued dragon keeps the hero company
   const buddy = DRAGONS.filter((d) => p.dragons[d.id]).sort((a, b) => (p.dragons[b.id]!.rescuedAt > p.dragons[a.id]!.rescuedAt ? 1 : -1))[0];
-
-  useEffect(() => {
-    say(progress);
-  }, []);
 
   return (
     <div class="home-screen">

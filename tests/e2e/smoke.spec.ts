@@ -104,6 +104,8 @@ test('debug level and repeat block UI', async ({ page }, info) => {
   await page.getByRole('button', { name: 'Back' }).click();
   await page.getByTestId('profile').first().click();
   await page.getByTestId('play').click();
+  // with everything unlocked, Play opens the newest world
+  await expect(page.locator('.world-head h2')).toContainText('Rainbow Peak');
   await page.getByRole('button', { name: 'Crystal Caves' }).click();
   await page.getByTestId('node-w3-03').click();
   await page.getByTestId('pal-repeat').click();
