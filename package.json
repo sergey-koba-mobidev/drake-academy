@@ -1,0 +1,35 @@
+{
+  "name": "drake-academy",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "validate": "vitest run src/content",
+    "icons": "tsx tools/gen-icons.ts",
+    "sprites": "tsx tools/render-sprites.ts",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@preact/signals": "^2.12.0",
+    "idb-keyval": "^6.3.0",
+    "phaser": "3.90.0",
+    "preact": "^10.29.8"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^22.10.0",
+    "tsx": "^4.23.16",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.8",
+    "vite-plugin-pwa": "^1.3.0",
+    "vitest": "^3.2.7",
+    "workbox-window": "^7.4.1"
+  }
+}

@@ -1,0 +1,61 @@
+x-node: &node
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+  working_dir: /app
+  volumes:
+    - .:/app
+    - node_modules:/app/node_modules
+  environment:
+    CHOKIDAR_USEPOLLING: "true"
+
+services:
+  # Vite dev server with hot reload: http://localhost:5173/drake-academy/
+  dev:
+    <<: *node
+    command: sh -c "npm install && npm run dev"
+    ports:
+      - "5173:5173"
+
+  # Unit tests in watch mode
+  test:
+    <<: *node
+    command: sh -c "npm install && npm run test:watch"
+
+  # Production build + preview (service worker active): http://localhost:4173/drake-academy/
+  preview:
+    <<: *node
+    command: sh -c "npm install && npm run build && npm run preview"
+    ports:
+      - "4173:4173"
+
+  # HTTPS in front of preview so the PWA can be installed on a tablet over LAN:
+  # https://<your-LAN-IP>:8443/drake-academy/
+  https:
+    image: caddy:2-alpine
+    depends_on:
+      - preview
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    ports:
+      - "8443:443"
+
+  # End-to-end tests (Playwright) against the preview server
+  e2e:
+    image: mcr.microsoft.com/playwright:v1.66.0-noble
+    user: "1000:1000"
+    working_dir: /app
+    depends_on:
+      - preview
+    environment:
+      HOME: /tmp
+      BASE_URL: http://preview:4173/drake-academy/
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+    command: sh -c "npx playwright test"
+
+volumes:
+  node_modules:
+  caddy_data:

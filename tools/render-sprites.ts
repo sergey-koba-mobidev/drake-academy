@@ -1,0 +1,46 @@
+// Renders every sprite into one PNG sheet for visual review: npm run sprites
+import { mkdirSync } from 'node:fs';
+import { Pix } from '../src/art/pix';
+import { drawDragon, drawHero, drawOwl, drawTrap, DRAGON_SIZE } from '../src/art/sprites';
+import { drawItem, drawTile } from '../src/art/tiles';
+import { DRAGONS } from '../src/content/dragons';
+import { THEMES } from '../src/content/worlds';
+import type { Tile } from '../src/core/types';
+import { writePng } from './png';
+
+mkdirSync('tools/out', { recursive: true });
+const S = 4;
+const sheet = new Pix(26 * 3 * S + 40, 16 * 26 * S);
+sheet.rect(0, 0, sheet.w, sheet.h, '#6a7a8a');
+let y = 4;
+for (const d of DRAGONS) {
+  let x = 4;
+  for (const tier of ['child', 'teen', 'adult'] as const) {
+    sheet.blit(drawDragon(d.id, tier), x, y + (24 - DRAGON_SIZE[tier]) * S, S);
+    x += 26 * S;
+  }
+  y += 25 * S;
+}
+// shiny + silhouette
+sheet.blit(drawDragon('ember', 'adult', { shiny: true }), 4, y, S);
+sheet.blit(drawDragon('ember', 'teen', { silhouette: true }), 4 + 26 * S, y, S);
+writePng('tools/out/dragons.png', sheet.w, sheet.h, sheet.data);
+
+const tiles: Tile[] = ['floor', 'wall', 'hole', 'spikes', 'water', 'lava', 'ice', 'crate', 'boulder', 'fire', 'red', 'blue', 'switch', 'gate', 'gateOpen', 'ghost', 'dark', 'vine', 'icepath'];
+const themes = Object.entries(THEMES).slice(0, 8);
+const t = new Pix((tiles.length + 1) * 17 * S, (themes.length + 2) * 17 * S);
+t.rect(0, 0, t.w, t.h, '#333333');
+themes.forEach(([, th], row) => tiles.forEach((tile, i) => t.blit(drawTile(tile, th, i), i * 17 * S, row * 17 * S, S)));
+const r2 = themes.length * 17 * S;
+[0, 1, 2, 3].forEach((d) => t.blit(drawHero(d as 0, '#3b5dc9', d === 2 ? 'crown' : 'none'), d * 17 * S, r2, S));
+t.blit(drawOwl(), 4 * 17 * S, r2, S);
+t.blit(drawItem('crystal'), 5 * 17 * S, r2, S);
+t.blit(drawItem('egg'), 6 * 17 * S, r2, S);
+(['ice', 'cage', 'thorns', 'rubble', 'bubble', 'crystal', 'cloud', 'shell'] as const).forEach((k, i) => {
+  const cell = new Pix(16, 16);
+  cell.blit(drawDragon('ember', 'child'), 0, 0);
+  cell.blit(drawTrap(k), 0, 0);
+  t.blit(cell, (7 + i) * 17 * S, r2, S);
+});
+writePng('tools/out/tiles.png', t.w, t.h, t.data);
+console.log('wrote tools/out/dragons.png and tools/out/tiles.png');

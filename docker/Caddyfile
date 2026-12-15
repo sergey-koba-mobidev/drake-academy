@@ -1,0 +1,11 @@
+{
+	# Local CA: trust it once on the tablet, or accept the warning.
+	local_certs
+}
+
+:443 {
+	tls internal {
+		on_demand
+	}
+	reverse_proxy preview:4173
+}
