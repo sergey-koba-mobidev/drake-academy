@@ -14,7 +14,7 @@ import type { DragonId } from '../../core/types';
 function LangPicker() {
   return (
     <div class="lang-picker" role="radiogroup" aria-label={t('language')}>
-      {LANGS.map((l) => (
+      {LANGS.filter((l) => !l.hidden).map((l) => (
         <button
           role="radio"
           aria-checked={lang.value === l.id}

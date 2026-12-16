@@ -2,15 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { en } from './en';
 import { uk } from './uk';
 import { pl } from './pl';
+import { ru } from './ru';
 import { ukContent } from './content/uk';
 import { plContent } from './content/pl';
+import { ruContent } from './content/ru';
 import { contentStrings } from '../../tools/dump-content';
 
 const holes = (s: string) => [...new Set([...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]))].sort().join(",");
 
 describe('translations', () => {
   const content = contentStrings();
-  for (const [name, ui, c] of [['uk', uk, ukContent], ['pl', pl, plContent]] as const) {
+  for (const [name, ui, c] of [['uk', uk, ukContent], ['pl', pl, plContent], ['ru', ru, ruContent]] as const) {
     it(`${name}: every UI string is translated with the same placeholders`, () => {
       for (const k of Object.keys(en) as (keyof typeof en)[]) {
         expect(ui[k], k).toBeTruthy();

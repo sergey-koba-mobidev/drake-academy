@@ -17,7 +17,7 @@ export function detectPlatform(ua = navigator.userAgent, touch = navigator.maxTo
 }
 
 /** Example voice names on Apple devices, used in the iPad/iPhone steps. */
-const APPLE_VOICE: Record<string, string> = { en: 'Samantha', uk: 'Lesya', pl: 'Zosia' };
+const APPLE_VOICE: Record<string, string> = { en: 'Samantha', uk: 'Lesya', pl: 'Zosia', ru: 'Milena' };
 
 /** Should the help pop up by itself? Only once per language, and only outside levels. */
 export const voiceHelpDue = () =>

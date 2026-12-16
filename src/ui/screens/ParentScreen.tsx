@@ -180,7 +180,7 @@ export function ParentScreen() {
             <select value={s.lang} onChange={(e) => updateSettings({ lang: (e.target as HTMLSelectElement).value as Lang })} data-testid="lang-select">
               {LANGS.map((l) => (
                 <option value={l.id}>
-                  {l.flag} {l.label}
+                  {l.flag ? `${l.flag} ` : ''}{l.label}
                 </option>
               ))}
             </select>

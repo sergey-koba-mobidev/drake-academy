@@ -1,6 +1,6 @@
 # Drake Academy
 
-A pixel-art coding game for young children (around 6 and up). Snap picture blocks together to guide a hero across a grid, collect crystals and rescue trapped dragons. Every rescued dragon joins the **Dragon Book**, where each form (baby, teen, adult) is its own card to discover. Crystals buy helmets, swords, shields and capes in the **Hero Shop**; bronze → crystal **medals** mark levels completed, and **achievements** reward milestones. Plays in English, Ukrainian and Polish, with a generated soundtrack for every level.
+A pixel-art coding game for young children (around 6 and up). Snap picture blocks together to guide a hero across a grid, collect crystals and rescue trapped dragons. Every rescued dragon joins the **Dragon Book**, where each form (baby, teen, adult) is its own card to discover. Crystals buy helmets, swords, shields and capes in the **Hero Shop**; bronze → crystal **medals** mark levels completed, and **achievements** reward milestones. Plays in English, Ukrainian and Polish (Russian can be switched on in the Parents area), with a generated soundtrack for every level.
 
 - No reading needed: blocks are pictures, the wise owl speaks every instruction.
 - No timers, lives or game over. A mistake keeps the program and highlights the block that went wrong.

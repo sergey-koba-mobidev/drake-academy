@@ -3,22 +3,26 @@ import { en, type StringKey } from './en';
 export type { StringKey };
 import { uk } from './uk';
 import { pl } from './pl';
+import { ru } from './ru';
 import { ukContent } from './content/uk';
 import { plContent } from './content/pl';
+import { ruContent } from './content/ru';
 
-export type Lang = 'en' | 'uk' | 'pl';
+export type Lang = 'en' | 'uk' | 'pl' | 'ru';
 
-export const LANGS: { id: Lang; label: string; flag: string; voice: string }[] = [
+/** `hidden` languages are not offered on the first screen, only in the Parents area. */
+export const LANGS: { id: Lang; label: string; flag: string; voice: string; hidden?: boolean }[] = [
   { id: 'en', label: 'English', flag: '🇬🇧', voice: 'en' },
   { id: 'uk', label: 'Українська', flag: '🇺🇦', voice: 'uk' },
   { id: 'pl', label: 'Polski', flag: '🇵🇱', voice: 'pl' },
+  { id: 'ru', label: 'Русский', flag: '', voice: 'ru', hidden: true },
 ];
 
 /** Current language. Kept in sync with the saved settings by the App. */
 export const lang = signal<Lang>('en');
 
-const UI: Record<Lang, Record<StringKey, string>> = { en, uk, pl };
-const CONTENT: Record<Lang, Record<string, string>> = { en: {}, uk: ukContent, pl: plContent };
+const UI: Record<Lang, Record<StringKey, string>> = { en, uk, pl, ru };
+const CONTENT: Record<Lang, Record<string, string>> = { en: {}, uk: ukContent, pl: plContent, ru: ruContent };
 
 const fill = (s: string, params: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(params[k] ?? ''));
 

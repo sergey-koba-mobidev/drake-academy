@@ -5,7 +5,7 @@ import { lang, voiceLang } from '../i18n';
 export const speaking = signal(false);
 let voice: SpeechSynthesisVoice | null = null;
 
-const LOCALE: Record<string, string> = { en: 'en-US', uk: 'uk-UA', pl: 'pl-PL' };
+const LOCALE: Record<string, string> = { en: 'en-US', uk: 'uk-UA', pl: 'pl-PL', ru: 'ru-RU' };
 
 /**
  * Is there a voice for the current language?

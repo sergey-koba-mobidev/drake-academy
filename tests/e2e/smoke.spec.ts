@@ -226,3 +226,22 @@ test('first-time tutorial walks through home, map and the first level', async ({
   await expect(page.getByTestId('medal-shelf')).toBeVisible();
   await expect(coach).toHaveCount(0);
 });
+
+test('Russian is only offered in the Parents area', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.getByTestId('lang-uk')).toBeVisible();
+  await expect(page.getByTestId('lang-ru')).toHaveCount(0);
+  const hold = page.getByRole('button', { name: /Parents/ });
+  const box = (await hold.boundingBox())!;
+  await page.mouse.move(box.x + 10, box.y + 10);
+  await page.mouse.down();
+  await page.waitForTimeout(3300);
+  await page.mouse.up();
+  await page.getByTestId('lang-select').selectOption('ru');
+  await page.getByRole('button', { name: 'Назад' }).first().click();
+  await expect(page.locator('.logo')).toHaveText('Академия драконов');
+  // no Russian voice on this "device": the grown-up help shows once, in Russian
+  await expect(page.getByTestId('voice-steps')).toBeVisible();
+  await page.getByTestId('voice-text-only').click();
+  await expect(page.getByTestId('voice-steps')).toHaveCount(0);
+});
