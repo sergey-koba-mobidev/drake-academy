@@ -16,6 +16,7 @@ import { EditorState, truncateProgram } from '../editor/editorState';
 import { DragGhost, Palette, ProgramRow, type RunView } from '../editor/Editor';
 import { Btn, Owl, Px } from '../components/common';
 import { CompanionPicker } from '../components/CompanionPicker';
+import { Coach, tourDue, type CoachStep } from '../components/Coach';
 import { RescueFlow } from '../components/RescueFlow';
 import { go } from '../router';
 import { sfx } from '../../audio/sfx';
@@ -47,7 +48,9 @@ export function LevelScreen({ level, onExit }: { level: LevelDef; onExit?: () =>
 
   const [status, setStatus] = useState<'idle' | 'running' | 'stepping' | 'ended'>('idle');
   const [runView, setRunView] = useState<RunView>({ active: null, calls: [], fail: null, loops: [] });
-  const [owl, setOwl] = useState<string | null>(levelSay(level));
+  // the very first level teaches the basics step by step
+  const [coach, setCoach] = useState(() => level.id === 'w1-01' && tourDue('level'));
+  const [owl, setOwl] = useState<string | null>(coach ? null : levelSay(level));
   const [fails, setFails] = useState(0);
   const [speed, setSpeed] = useState(1);
   const [companion, setCompanion] = useState<DragonId | null>(level.companion ?? null);
@@ -375,7 +378,25 @@ export function LevelScreen({ level, onExit }: { level: LevelDef; onExit?: () =>
           onNext={next ? () => go({ name: 'level', id: next.id }) : undefined}
         />
       )}
+      {coach && solution && (
+        <Coach
+          tour="level"
+          steps={levelTour(ed, solution, () => statusRef.current === 'running')}
+          onDone={() => setCoach(false)}
+        />
+      )}
       <DragGhost powerColor={powerColor} />
     </div>
   );
+}
+
+function levelTour(ed: EditorState, solution: Program, running: () => boolean): CoachStep[] {
+  const need = countBlocks(solution.main);
+  const count = () => countBlocks(ed.program.value.main);
+  return [
+    { target: '[data-testid=board]', text: 'tutBoard', until: 'next' },
+    { target: '[data-testid=pal-F]', text: 'tutTap', until: () => count() >= 1 },
+    { target: '[data-testid=row-main]', dragFrom: '[data-testid=pal-F]', text: 'tutDrag', until: () => count() >= need },
+    { target: '[data-testid=play]', text: 'tutGo', until: running },
+  ];
 }

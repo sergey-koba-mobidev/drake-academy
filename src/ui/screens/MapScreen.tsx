@@ -11,6 +11,7 @@ import { go } from '../router';
 import { t } from '../../i18n';
 import { levelName, worldName, worldSubtitle } from '../../i18n/content';
 import { sfx } from '../../audio/sfx';
+import { Coach, tourDue } from '../components/Coach';
 
 export function MapScreen({ world: initial }: { world?: number }) {
   const p = profile.value!;
@@ -20,6 +21,7 @@ export function MapScreen({ world: initial }: { world?: number }) {
   const world = WORLDS[wi];
   const unlocked = isWorldUnlocked(p, wi);
   const done = world.levels.filter((l) => p.levels[l.id]?.rescued).length;
+  const [coach, setCoach] = useState(() => tourDue('map') && !p.levels['w1-01']?.rescued);
 
   return (
     <div class="map-screen" style={{ '--bg': world.theme.bg }}>
@@ -75,6 +77,13 @@ export function MapScreen({ world: initial }: { world?: number }) {
         {!unlocked && <div class="world-locked">🔒 {t('locked')}</div>}
         <Trail key={world.id} world={world} />
       </section>
+      {coach && wi === 0 && (
+        <Coach
+          tour="map"
+          steps={[{ target: '[data-testid=node-w1-01]', text: 'tutMap', until: () => false }]}
+          onDone={() => setCoach(false)}
+        />
+      )}
       <div class="world-arrows">
         <Btn onClick={() => setWi(Math.max(0, wi - 1))} disabled={wi === 0} label={t('back')}>
           ◀

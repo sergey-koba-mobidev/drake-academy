@@ -21,12 +21,24 @@ interface DragState {
 }
 export const drag = signal<DragState | null>(null);
 
-function findTarget(x: number, y: number): DropTarget {
+const slotTarget = (s: HTMLElement): DropTarget => ({
+  ref: { row: s.dataset.row as 'main' | 'spell', path: s.dataset.path ? s.dataset.path.split(',').map(Number) : [] },
+  index: Number(s.dataset.index),
+});
+
+/**
+ * Where a dragged block lands. Made forgiving for small hands:
+ *  - anywhere over a code row: the nearest gap in that row, however far
+ *  - near a row: the nearest gap within a wide radius
+ *  - a new block dropped anywhere else (not back on the palette): added where the cursor is
+ */
+function findTarget(x: number, y: number, ed: EditorState, isNew: boolean): DropTarget {
   const el = document.elementFromPoint(x, y);
   if (el?.closest('[data-trash]')) return 'trash';
+  const row = el?.closest<HTMLElement>('.prow');
   let best: DropTarget = null;
-  let bestD = 90;
-  document.querySelectorAll<HTMLElement>('[data-slot]').forEach((s) => {
+  let bestD = row ? Infinity : 160;
+  (row ?? document).querySelectorAll<HTMLElement>('[data-slot]').forEach((s) => {
     const r = s.getBoundingClientRect();
     const cx = r.left + r.width / 2;
     const cy = r.top + r.height / 2;
@@ -34,16 +46,24 @@ function findTarget(x: number, y: number): DropTarget {
     const d = Math.hypot((x - cx) * 0.8, (y - cy) * 1.6);
     if (d < bestD) {
       bestD = d;
-      best = {
-        ref: { row: s.dataset.row as 'main' | 'spell', path: s.dataset.path ? s.dataset.path.split(',').map(Number) : [] },
-        index: Number(s.dataset.index),
-      };
+      best = slotTarget(s);
     }
   });
+  if (!best && isNew) {
+    const c = ed.cursor.value;
+    best = { ref: { row: c.row, path: [...c.path] }, index: c.index };
+  }
   return best;
 }
 
-function startDrag(e: PointerEvent, source: { type: BlockType; id?: string }, onTap: () => void, ed: EditorState, locked: boolean) {
+function startDrag(
+  e: PointerEvent,
+  source: { type: BlockType; id?: string },
+  onTap: () => void,
+  ed: EditorState,
+  locked: boolean,
+  onRefuse?: () => void,
+) {
   if (locked || e.button > 0) return;
   e.stopPropagation();
   const sx = e.clientX;
@@ -53,7 +73,8 @@ function startDrag(e: PointerEvent, source: { type: BlockType; id?: string }, on
     if (!dragging && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 10) dragging = true;
     if (dragging) {
       ev.preventDefault();
-      drag.value = { ...source, x: ev.clientX, y: ev.clientY, target: findTarget(ev.clientX, ev.clientY) };
+      document.body.classList.add('dragging');
+      drag.value = { ...source, x: ev.clientX, y: ev.clientY, target: findTarget(ev.clientX, ev.clientY, ed, !source.id) };
     }
   };
   const end = (ev: PointerEvent) => {
@@ -62,6 +83,7 @@ function startDrag(e: PointerEvent, source: { type: BlockType; id?: string }, on
     window.removeEventListener('pointercancel', end);
     const d = drag.value;
     drag.value = null;
+    document.body.classList.remove('dragging');
     if (!dragging) {
       if (ev.type === 'pointerup') onTap();
       return;
@@ -75,7 +97,8 @@ function startDrag(e: PointerEvent, source: { type: BlockType; id?: string }, on
       return;
     }
     if (d.id) ed.move(d.id, d.target.ref, d.target.index);
-    else ed.insertAt(makeBlock(d.type, ed.sensors[0] ?? 'blocked'), d.target.ref, d.target.index) && sfx('place');
+    else if (ed.insertAt(makeBlock(d.type, ed.sensors[0] ?? 'blocked'), d.target.ref, d.target.index)) sfx('place');
+    else onRefuse?.();
   };
   window.addEventListener('pointermove', move, { passive: false });
   window.addEventListener('pointerup', end);
@@ -124,6 +147,7 @@ export function Palette(props: {
               },
               ed,
               locked,
+              props.onRefuse,
             )
           }
         >

@@ -52,6 +52,8 @@ export interface Profile {
   wallet: number;
   owned: string[];
   equip: Equipment;
+  /** tutorial parts already shown: home, map, level */
+  tours: string[];
 }
 
 export interface Settings {
@@ -76,6 +78,8 @@ export const HERO_COLORS = ['#3b5dc9', '#b13e53', '#38b764', '#ef7d57', '#7b3fb5
 
 /** Crystals earned for every new star (on top of collected crystals). */
 export const STAR_BONUS = 3;
+
+export const TOURS = ['home', 'map', 'level'] as const;
 
 function guessLang(): Lang {
   const l = (typeof navigator !== 'undefined' ? navigator.language : 'en').toLowerCase();
@@ -113,6 +117,7 @@ export function newProfile(name: string, heroColor: string): Profile {
     wallet: 0,
     owned: [],
     equip: {},
+    tours: [],
   };
 }
 
@@ -151,6 +156,8 @@ export function migrate(raw: unknown): SaveData {
         wallet,
         owned,
         equip,
+        // players who already started need no tutorial
+        tours: p.tours ?? (Object.keys(levels).length ? [...TOURS] : []),
       };
     }),
   };

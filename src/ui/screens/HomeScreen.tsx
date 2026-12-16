@@ -9,9 +9,23 @@ import { go } from '../router';
 import { t } from '../../i18n';
 import { sfx } from '../../audio/sfx';
 import { formsFound } from './BookScreen';
+import { useState } from 'preact/hooks';
+import { Coach, tourDue, type CoachStep } from '../components/Coach';
+
+const HOME_TOUR: CoachStep[] = [
+  { target: '.stage', text: 'tutHero', until: 'next' },
+  { target: '[data-testid=medal-shelf]', text: 'tutMedals', until: 'next' },
+  { target: '[data-testid=nav-book]', text: 'tutBook', until: 'next' },
+  { target: '[data-testid=nav-shop]', text: 'tutShop', until: 'next' },
+  { target: '[data-testid=nav-achievements]', text: 'tutAch', until: 'next' },
+  // the child taps Play, which leaves the screen
+  { target: '[data-testid=play]', text: 'tutPlay', until: () => false },
+];
 
 export function HomeScreen() {
   const p = profile.value!;
+  // decided once, so marking the tour as seen does not pull the overlay away mid-tour
+  const [coach, setCoach] = useState(() => tourDue('home'));
   const done = levelsCompleted(p);
   const nm = nextMedal(p);
   const progress = nm ? t('nextMedal', { n: nm.levels - done, medal: t(MEDAL_KEY[nm.id]) }) : t('allMedals');
@@ -75,6 +89,7 @@ export function HomeScreen() {
           <small>{t('maker')}</small>
         </Btn>
       </nav>
+      {coach && <Coach tour="home" steps={HOME_TOUR} onDone={() => setCoach(false)} />}
     </div>
   );
 }

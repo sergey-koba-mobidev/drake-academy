@@ -5,6 +5,8 @@ A pixel-art coding game for young children (around 6 and up). Snap picture block
 - No reading needed: blocks are pictures, the wise owl speaks every instruction.
 - No timers, lives or game over. A mistake keeps the program and highlights the block that went wrong.
 - Works on tablets (touch) and laptops (mouse). Installable as an offline PWA.
+- First-time tutorial: a pointing hand shows the home screen (hero, medals, Dragon Book, shop, trophies), the map and how to build the first program. Parents can replay it from the Parents area.
+- Blocks can be tapped or dragged; a dragged block lands in the nearest gap of the row under the finger, and a new block dropped anywhere outside the palette is still added.
 
 See [docs/PLAN.md](docs/PLAN.md) for the full game design and curriculum.
 

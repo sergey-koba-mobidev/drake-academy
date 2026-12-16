@@ -133,6 +133,9 @@ export function ParentScreen() {
                   <input type="checkbox" checked={p.unlockAll} onChange={(e) => setProfile({ ...p, unlockAll: (e.target as HTMLInputElement).checked })} />
                   {t('unlockAll')}
                 </label>
+                <button class="btn" onClick={() => setProfile({ ...p, tours: [] })} data-testid="tutorial-again">
+                  🎓 {t('tutorialAgain')}
+                </button>
                 <button
                   class="btn danger"
                   onClick={() => {

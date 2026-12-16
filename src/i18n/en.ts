@@ -225,6 +225,20 @@ export const en = {
   c_loops: 'Loops & nested loops',
   c_spells: 'Procedures (spells)',
   c_ifs: 'Conditions & repeat-until',
+  tutHero: 'This is you, the dragon hero!',
+  tutMedals: 'Finish levels to win medals: bronze, silver, gold, platinum and crystal!',
+  tutBook: 'Dragons you rescue live here, in your Dragon Book.',
+  tutShop: 'Collect crystals and buy helmets, swords and capes here.',
+  tutAch: 'Do clever things to win trophies.',
+  tutPlay: 'Tap Play to start your adventure!',
+  tutMap: 'A dragon is trapped! Tap the first level.',
+  tutBoard: 'Help the hero walk to the trapped dragon.',
+  tutTap: 'Tap the arrow. It makes the hero walk one step.',
+  tutDrag: 'You can also drag blocks into this line. Add arrows until the hero reaches the dragon!',
+  tutGo: 'Now tap Play and watch!',
+  tutOk: 'OK',
+  tutSkip: 'Skip',
+  tutorialAgain: 'Show the tutorial again',
 } as const;
 
 export type StringKey = keyof typeof en;
