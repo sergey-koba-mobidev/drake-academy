@@ -81,3 +81,15 @@ console.log('wrote tools/out/dragons.png, tiles.png and obstacles.png');
   big.blit(sheetT, 0, 0, 3);
   writePng('tools/out/trails.png', big.w, big.h, big.data);
 }
+
+// story book pictures
+{
+  const { drawStoryArt } = await import('../src/art/storyArt');
+  const { STORIES } = await import('../src/content/stories');
+  const S2 = 6;
+  const cols = 5;
+  const sh = new Pix(cols * 34 * S2, Math.ceil(STORIES.length / cols) * 34 * S2);
+  sh.rect(0, 0, sh.w, sh.h, '#222222');
+  STORIES.forEach((s, i) => sh.blit(drawStoryArt(s.id), (i % cols) * 34 * S2, Math.floor(i / cols) * 34 * S2, S2));
+  writePng('tools/out/stories.png', sh.w, sh.h, sh.data);
+}

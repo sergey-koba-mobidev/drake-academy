@@ -8,6 +8,7 @@ import { LevelScreen } from './screens/LevelScreen';
 import { BookScreen } from './screens/BookScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { AchievementsScreen } from './screens/AchievementsScreen';
+import { StoryBookScreen } from './screens/StoryBookScreen';
 import { ShopScreen } from './screens/ShopScreen';
 import { ParentScreen } from './screens/ParentScreen';
 import { MakerScreen } from './screens/MakerScreen';
@@ -44,6 +45,8 @@ function Screen() {
       return <BookScreen dragon={r.dragon} />;
     case 'achievements':
       return <AchievementsScreen />;
+    case 'stories':
+      return <StoryBookScreen story={r.story} />;
     case 'shop':
       return <ShopScreen />;
     case 'parent':

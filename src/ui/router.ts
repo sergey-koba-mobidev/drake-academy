@@ -9,6 +9,7 @@ export type Route =
   | { name: 'custom'; id: string }
   | { name: 'book'; dragon?: DragonId }
   | { name: 'achievements' }
+  | { name: 'stories'; story?: string }
   | { name: 'shop' }
   | { name: 'parent' }
   | { name: 'maker'; id?: string };

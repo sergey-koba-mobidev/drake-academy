@@ -4,6 +4,7 @@ import { ALL_LEVELS, WORLDS } from '../src/content/worlds';
 import { DRAGONS, ELEMENT_INFO } from '../src/content/dragons';
 import { ACHIEVEMENTS } from '../src/content/achievements';
 import { SHOP } from '../src/content/shop';
+import { STORIES } from '../src/content/stories';
 
 export function contentStrings(): Record<string, string> {
   const out: Record<string, string> = {};
@@ -29,6 +30,10 @@ export function contentStrings(): Record<string, string> {
     out[`ach.${a.id}.desc`] = a.desc;
   }
   for (const i of SHOP) out[`item.${i.id}`] = i.name;
+  for (const st of STORIES) {
+    out[`story.${st.id}.title`] = st.title;
+    out[`story.${st.id}.text`] = st.text;
+  }
   return out;
 }
 

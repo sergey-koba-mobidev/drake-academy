@@ -239,6 +239,15 @@ export const en = {
   tutOk: 'OK',
   tutSkip: 'Skip',
   tutorialAgain: 'Show the tutorial again',
+  storyBook: 'Story Book',
+  storiesCount: '{n} of {total} stories',
+  storyLocked: 'Collect {n} stars to open this story!',
+  storyNeed: '{n} ★',
+  newStory: 'A new story opened in your Story Book!',
+  nextStory: '{n} more ★ for the next story',
+  allStories: 'You opened every story!',
+  listen: 'Listen',
+  tutStories: 'Stars open true stories about the first programmers. Read them here!',
 } as const;
 
 export type StringKey = keyof typeof en;

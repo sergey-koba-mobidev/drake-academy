@@ -2,6 +2,7 @@ import type { DragonId, Tier, Tile } from '../core/types';
 import type { Equipment } from '../save/schema';
 import type { Theme, WorldDef } from '../content/worlds';
 import { drawHazard, drawScenery, drawTrail } from './trail';
+import { drawLockedStory, drawStoryArt } from './storyArt';
 import { Pix } from './pix';
 import { drawDragon, drawHero, drawItemIcon, drawMedal, drawOwl, drawTrap } from './sprites';
 import { drawItem, drawTile } from './tiles';
@@ -69,3 +70,5 @@ export const hazardUrl = (kind: Tile, theme: Theme) => {
   return cached(`hz-${kind}-${themeIds.get(theme)}`, () => drawHazard(kind, theme), 4);
 };
 export const sceneryUrl = (world: WorldDef) => cached(`scenery-${world.id}`, () => drawScenery(world), 1);
+export const storyArtUrl = (id: string, locked = false) =>
+  locked ? cached('story-locked', drawLockedStory, 4) : cached(`story-${id}`, () => drawStoryArt(id), 4);

@@ -9,6 +9,8 @@ import { go } from '../router';
 import { t } from '../../i18n';
 import { sfx } from '../../audio/sfx';
 import { formsFound } from './BookScreen';
+import { unreadStories } from './StoryBookScreen';
+import { STORIES, storiesOpen, storyStars } from '../../content/stories';
 import { useState } from 'preact/hooks';
 import { Coach, tourDue, type CoachStep } from '../components/Coach';
 
@@ -16,6 +18,7 @@ const HOME_TOUR: CoachStep[] = [
   { target: '.stage', text: 'tutHero', until: 'next' },
   { target: '[data-testid=medal-shelf]', text: 'tutMedals', until: 'next' },
   { target: '[data-testid=nav-book]', text: 'tutBook', until: 'next' },
+  { target: '[data-testid=nav-stories]', text: 'tutStories', until: 'next' },
   { target: '[data-testid=nav-shop]', text: 'tutShop', until: 'next' },
   { target: '[data-testid=nav-achievements]', text: 'tutAch', until: 'next' },
   // the child taps Play, which leaves the screen
@@ -75,6 +78,13 @@ export function HomeScreen() {
           <small>
             {t('dragonBook')} · {formsFound(p)}/{DRAGONS.length * 3}
           </small>
+        </Btn>
+        <Btn onClick={() => go({ name: 'stories' })} label={t('storyBook')} class="tile-btn" testId="nav-stories">
+          <span>📜</span>
+          <small>
+            {t('storyBook')} · {storiesOpen(storyStars(p)).length}/{STORIES.length}
+          </small>
+          {unreadStories(p) > 0 && <i class="fresh-dot">{unreadStories(p)}</i>}
         </Btn>
         <Btn onClick={() => go({ name: 'shop' })} label={t('shop')} class="tile-btn" testId="nav-shop">
           <span>🛡️</span>

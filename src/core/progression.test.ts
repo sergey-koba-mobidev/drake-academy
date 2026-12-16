@@ -26,8 +26,13 @@ describe('progression', () => {
     expect(first.rewards.newAchievements).toContain('first-steps');
     expect(first.rewards.walletGained).toBe(1 + 3 * 3);
     expect(first.profile.wallet).toBe(10);
+    // 3 stars open the first story; 6 stars open the second
+    expect(first.rewards.newStories).toEqual(['ada']);
     p = first.profile;
-    p = win(p, 'w1-02').profile;
+    const second = win(p, 'w1-02');
+    expect(second.rewards.newStories).toEqual(['loom']);
+    expect(win(second.profile, 'w1-02').rewards.newStories).toEqual([]);
+    p = second.profile;
     const third = win(p, 'w1-04');
     expect(third.rewards.evolvedTo).toBe('teen');
     expect(third.profile.dragons.ember?.hearts).toBe(3);

@@ -19,3 +19,5 @@ export const worldSubtitle = (id: string, en: string) => tx(`world.${id}.subtitl
 export const achName = (id: string, en: string) => tx(`ach.${id}.name`, en);
 export const achDesc = (id: string, en: string) => tx(`ach.${id}.desc`, en);
 export const itemName = (id: string, en: string) => tx(`item.${id}`, en);
+export const storyTitle = (s: { id: string; title: string }) => tx(`story.${s.id}.title`, s.title);
+export const storyText = (s: { id: string; text: string }) => tx(`story.${s.id}.text`, s.text);

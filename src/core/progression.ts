@@ -9,6 +9,7 @@ import { uses, walk } from './program';
 import { evaluateAchievements } from '../content/achievements';
 import { MEDALS, levelsCompleted, type MedalTier } from '../content/medals';
 import { STAR_BONUS } from '../save/schema';
+import { STORIES, storyStars } from '../content/stories';
 
 export interface Rewards {
   stars: StarResult;
@@ -27,6 +28,8 @@ export interface Rewards {
   newMedal?: MedalTier;
   /** crystals added to the wallet */
   walletGained: number;
+  /** Story Book stories opened by the new stars */
+  newStories: string[];
   auroraEvolved?: Tier;
 }
 
@@ -91,6 +94,7 @@ export function applyLevelResult(
 ): { profile: Profile; rewards: Rewards } {
   const p: Profile = structuredClone(profile);
   const doneBefore = levelsCompleted(p);
+  const storyBefore = storyStars(p);
   const prev = p.levels[level.id];
   const starsBefore = prev?.stars ?? 0;
   const firstClear = !prev?.rescued;
@@ -166,6 +170,9 @@ export function applyLevelResult(
   const doneAfter = levelsCompleted(p);
   const newMedal = MEDALS.find((m) => doneBefore < m.levels && doneAfter >= m.levels)?.id;
 
+  const storyAfter = storyStars(p);
+  const newStories = STORIES.filter((s) => s.stars > storyBefore && s.stars <= storyAfter).map((s) => s.id);
+
   const newAchievements = evaluateAchievements(p);
   const now = new Date().toISOString();
   for (const m of newAchievements) p.achievements[m] = now;
@@ -187,6 +194,7 @@ export function applyLevelResult(
       newAchievements,
       newMedal,
       walletGained,
+      newStories,
       auroraEvolved,
     },
   };

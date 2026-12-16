@@ -4,7 +4,7 @@ import type { LevelDef } from '../../core/level';
 import { DRAGON_BY_ID, ELEMENT_INFO, HEARTS_FOR_ADULT, HEARTS_FOR_TEEN } from '../../content/dragons';
 import { ACHIEVEMENT_BY_ID } from '../../content/achievements';
 import { MedalPic, MEDAL_KEY } from './MedalShelf';
-import { dragonUrl, itemUrl, trappedUrl } from '../../art/canvas';
+import { dragonUrl, itemUrl, storyArtUrl, trappedUrl } from '../../art/canvas';
 import { profile } from '../../save/store';
 import { Btn, Px, Stars } from './common';
 import { sfx } from '../../audio/sfx';
@@ -54,6 +54,7 @@ export function RescueFlow(props: {
       if (rewards.shiny) lines.push(t('shiny', { name }));
       if (rewards.egg) lines.push(t('eggFound'));
       if (rewards.newMedal) lines.push(t('medalEarned', { medal: t(MEDAL_KEY[rewards.newMedal]) }));
+      if (rewards.newStories.length) lines.push(t('newStory'));
       rewards.newAchievements.forEach((m) => lines.push(`${t('newAchievement')} ${achName(m, ACHIEVEMENT_BY_ID[m].name)}!`));
       if (rewards.evolvedTo) setTimeout(() => sfx('evolve'), 1400);
       else if (rewards.newMedal || rewards.newAchievements.length) setTimeout(() => sfx('medal'), 1400);
@@ -164,6 +165,12 @@ export function RescueFlow(props: {
             ))}
           </div>
         )}
+        {rewards.newStories.map((id) => (
+          <div class="new-story" data-testid="new-story">
+            <Px src={storyArtUrl(id)} size={56} />
+            <span>📜 {t('newStory')}</span>
+          </div>
+        ))}
         {rewards.auroraEvolved && <p>🌈 {t('auroraGrew')}</p>}
         <div class="row-btns">
           <Btn onClick={props.onMap} label={t('map')} class="big">

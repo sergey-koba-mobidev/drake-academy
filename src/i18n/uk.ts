@@ -240,4 +240,13 @@ export const uk: Record<StringKey, string> = {
   tutOk: 'Добре',
   tutSkip: 'Пропустити',
   tutorialAgain: 'Показати навчання ще раз',
+  storyBook: 'Книга історій',
+  storiesCount: '{n} з {total} історій',
+  storyLocked: 'Збери {n} зірок, щоб відкрити цю історію!',
+  storyNeed: '{n} ★',
+  newStory: 'У твоїй Книзі історій відкрилася нова історія!',
+  nextStory: 'Ще {n} ★ до наступної історії',
+  allStories: 'Ти відкрив усі історії!',
+  listen: 'Слухати',
+  tutStories: 'Зірки відкривають правдиві історії про перших програмістів. Читай їх тут!',
 };

@@ -240,4 +240,13 @@ export const pl: Record<StringKey, string> = {
   tutOk: 'OK',
   tutSkip: 'Pomiń',
   tutorialAgain: 'Pokaż samouczek jeszcze raz',
+  storyBook: 'Księga Historii',
+  storiesCount: '{n} z {total} historii',
+  storyLocked: 'Zbierz {n} gwiazdek, aby otworzyć tę historię!',
+  storyNeed: '{n} ★',
+  newStory: 'W twojej Księdze Historii otworzyła się nowa historia!',
+  nextStory: 'Jeszcze {n} ★ do następnej historii',
+  allStories: 'Otworzyłeś wszystkie historie!',
+  listen: 'Słuchaj',
+  tutStories: 'Gwiazdki otwierają prawdziwe historie o pierwszych programistach. Czytaj je tutaj!',
 };

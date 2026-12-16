@@ -47,6 +47,8 @@ test('plays the first level and rescues Ember', async ({ page }, info) => {
   await page.waitForTimeout(1600);
   await page.screenshot({ path: `test-results/shots/${info.project.name}-rewards.png` });
   await expect(page.getByTestId('wallet-gain')).toBeVisible();
+  // three stars open the first story
+  await expect(page.getByTestId('new-story')).toBeVisible();
   await page.getByTestId('next').click();
   await expect(page.getByRole('heading').or(page.locator('.topbar b')).getByText('Turn Right')).toBeVisible();
 
@@ -60,6 +62,18 @@ test('plays the first level and rescues Ember', async ({ page }, info) => {
   await page.getByTestId('nav-home').click();
   await expect(page.getByTestId('medal-bronze')).toBeVisible();
   await page.screenshot({ path: `test-results/shots/${info.project.name}-home.png` });
+  // the Story Book: one story open, the next one locked
+  await page.getByTestId('nav-stories').click();
+  await expect(page.getByTestId('story-ada')).not.toHaveClass(/locked/);
+  await expect(page.getByTestId('story-loom')).toHaveClass(/locked/);
+  await page.screenshot({ path: `test-results/shots/${info.project.name}-stories.png` });
+  await page.getByTestId('story-ada').click();
+  await expect(page.getByTestId('story-page')).toContainText('Ada Lovelace');
+  await page.getByTestId('listen').click();
+  await page.screenshot({ path: `test-results/shots/${info.project.name}-story.png` });
+  await page.getByTestId('story-back').click();
+  await expect(page.getByTestId('story-ada')).not.toHaveClass(/fresh/);
+  await page.getByRole('button', { name: 'Back' }).click();
   await page.getByTestId('nav-shop').click();
   const wallet = page.getByTestId('shop-wallet');
   const before = Number(await wallet.innerText());
@@ -169,8 +183,8 @@ test('first-time tutorial walks through home, map and the first level', async ({
   await page.waitForTimeout(500);
   await page.screenshot({ path: `test-results/shots/${info.project.name}-tut-home.png` });
   // hero, medals, book, shop, trophies
-  for (let i = 0; i < 5; i++) await page.getByTestId('coach-ok').click();
-  await expect(coach).toHaveAttribute('data-step', '5');
+  for (let i = 0; i < 6; i++) await page.getByTestId('coach-ok').click();
+  await expect(coach).toHaveAttribute('data-step', '6');
   await page.waitForTimeout(500);
   await page.screenshot({ path: `test-results/shots/${info.project.name}-tut-play.png` });
   await page.getByTestId('play').click();

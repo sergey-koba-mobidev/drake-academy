@@ -54,6 +54,8 @@ export interface Profile {
   equip: Equipment;
   /** tutorial parts already shown: home, map, level */
   tours: string[];
+  /** Story Book stories already opened and looked at */
+  storiesRead: string[];
 }
 
 export interface Settings {
@@ -118,6 +120,7 @@ export function newProfile(name: string, heroColor: string): Profile {
     owned: [],
     equip: {},
     tours: [],
+    storiesRead: [],
   };
 }
 
@@ -158,6 +161,7 @@ export function migrate(raw: unknown): SaveData {
         equip,
         // players who already started need no tutorial
         tours: p.tours ?? (Object.keys(levels).length ? [...TOURS] : []),
+        storiesRead: p.storiesRead ?? [],
       };
     }),
   };
